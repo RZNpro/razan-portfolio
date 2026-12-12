@@ -3,62 +3,90 @@
 <head>
 <meta charset="utf-8">
 <title>Card maker — front, back, tracking target</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Manrope:wght@600;700&display=swap">
-<style>body{margin:0;background:#222;color:#eee;font:14px system-ui} canvas{display:block;margin:12px auto;max-width:96vw;box-shadow:0 10px 30px #000}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Manrope:wght@500;600;700&display=swap">
+<style>body{margin:0;background:#d8d4cb;color:#222;font:14px system-ui} .row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:24px} canvas{width:525px;height:300px;border-radius:10px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55)}</style>
 </head>
 <body>
-<!-- Draws the business card at print size (3.5 × 2 in at 300 dpi = 1050 × 600 px), front and back.
-     The FRONT is also the AR tracking target: re-run "compile" after any change to it. -->
-<canvas id="front" width="1050" height="600"></canvas>
-<canvas id="back" width="1050" height="600"></canvas>
+<!-- The business card at print size: 3.5 × 2 in at 300 dpi = 1050 × 600 px. Front and back, forest green.
+     The FRONT is also the AR tracking target: re-run tools/compile.html after any change to it. -->
+<div class="row"><canvas id="front" width="1050" height="600"></canvas><canvas id="back" width="1050" height="600"></canvas></div>
 <p id="log" style="text-align:center"></p>
 <script type="module">
 const QR = new URLSearchParams(location.search).get("qr") || "../assets/qr.png";
 const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-const A = "../../assets/img/art/2x/";
-await document.fonts.load("700 60px 'Aref Ruqaa'"); await document.fonts.load("600 20px 'IBM Plex Sans Arabic'"); await document.fonts.load("700 20px Manrope");
-const [sky, island, trees, qr] = await Promise.all([img(A + "sky.webp"), img(A + "island.webp"), img(A + "foreground.webp"), img(QR)]);
-const W = 1050, H = 600, gold = "#C9A45C", forest = "#2F4738", ivory = "#FAF7F0";
-function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+for (const f of ["700 90px 'Aref Ruqaa'", "600 20px 'IBM Plex Sans Arabic'", "700 20px Manrope", "600 20px Manrope", "500 20px Manrope"]) await document.fonts.load(f);
+const qr = await img(QR);
+const W = 1050, H = 600;
+const GREEN = "#1F3A2C", GOLD = "#D4B36A", GOLD_SOFT = "rgba(212,179,106,.55)", IVORY = "#F4EFE2", IVORY_SOFT = "rgba(244,239,226,.72)";
 
-/* ---------- FRONT: the painted world, name, and the QR (all on the tracked face) ---------- */
+function ground(g) {
+  // one forest green, with a quiet tone-on-tone contour pattern (a nod to the map) that also gives the camera detail to track
+  g.fillStyle = GREEN; g.fillRect(0, 0, W, H);
+  const v = g.createRadialGradient(W * 0.62, H * 0.4, 60, W * 0.5, H * 0.5, W * 0.75);
+  v.addColorStop(0, "rgba(255,255,255,.035)"); v.addColorStop(1, "rgba(0,0,0,.12)"); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  g.save(); g.strokeStyle = "rgba(244,239,226,.06)"; g.lineWidth = 1.6;
+  const rings = [[180, 520, 14], [880, 90, 12], [600, 640, 9]];
+  for (const [cx, cy, n] of rings) for (let k = 1; k <= n; k++) {
+    g.beginPath();
+    for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.05) {
+      const r = k * 26 + 9 * Math.sin(a * 3 + k * 0.7) + 6 * Math.cos(a * 5 - k);
+      g.lineTo(cx + Math.cos(a) * r * 1.25, cy + Math.sin(a) * r);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+const icons = {
+  linkedin: new Path2D("M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"),
+  github: new Path2D("M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"),
+  phone: new Path2D("M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"),
+  mail: new Path2D("M3 5h18v14H3zM3 6l9 7 9-7")
+};
+function icon(g, name, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s / 24, s / 24);
+  if (name === "linkedin" || name === "github") { g.fillStyle = GOLD; g.fill(icons[name]); }
+  else { g.strokeStyle = GOLD; g.lineWidth = 1.9; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(icons[name]); }
+  g.restore();
+}
+
+/* ---------- FRONT ---------- */
 const f = document.getElementById("front").getContext("2d");
-f.drawImage(sky, -120, -60, 1320, 1320 * sky.height / sky.width);
-f.drawImage(island, 250, 8, 760, 760 * island.height / island.width);
-// foreground trees, both bottom corners
-f.save(); f.drawImage(trees, 0, trees.height * 0.38, trees.width * 0.3, trees.height * 0.62, -40, 300, 420, 420 * (trees.height * 0.62) / (trees.width * 0.3)); f.restore();
-f.save(); f.drawImage(trees, trees.width * 0.72, trees.height * 0.38, trees.width * 0.28, trees.height * 0.62, 690, 330, 380, 380 * (trees.height * 0.62) / (trees.width * 0.28)); f.restore();
-// soft ivory band for the text
-const band = f.createLinearGradient(0, 330, 0, 600); band.addColorStop(0, "rgba(250,247,240,0)"); band.addColorStop(.35, "rgba(250,247,240,.86)"); band.addColorStop(1, "rgba(250,247,240,.95)");
-f.fillStyle = band; f.fillRect(0, 330, W, 270);
-// name block (right)
+ground(f);
+const M = 70;                 // safe margin
 f.direction = "rtl"; f.textAlign = "right";
-f.fillStyle = forest; f.font = "700 70px 'Aref Ruqaa'"; f.fillText("رزان العوض", 1000, 470);
-f.fillStyle = gold; rr(f, 860, 492, 140, 4, 2); f.fill();
-f.fillStyle = forest; f.font = "600 27px 'IBM Plex Sans Arabic'"; f.fillText("مديرة منتجات وابتكار", 1000, 535);
-f.direction = "ltr"; f.textAlign = "right"; f.fillStyle = "#80604A"; f.font = "700 15px Manrope"; f.letterSpacing = "4px";
-f.fillText("RAZAN — BEYOND IDEAS", 1000, 568); f.letterSpacing = "0px";
-// QR tile (left) with a caption
-f.shadowColor = "rgba(20,30,24,.45)"; f.shadowBlur = 24; f.shadowOffsetY = 8;
-f.fillStyle = ivory; rr(f, 46, 262, 262, 262, 22); f.fill(); f.shadowColor = "transparent";
-f.strokeStyle = gold; f.lineWidth = 5; rr(f, 46, 262, 262, 262, 22); f.stroke();
-f.drawImage(qr, 58, 274, 238, 238);
-f.fillStyle = "rgba(31,49,39,.88)"; rr(f, 46, 538, 262, 40, 20); f.fill();
-f.direction = "rtl"; f.textAlign = "center"; f.fillStyle = "#E8C66E"; f.font = "600 19px 'IBM Plex Sans Arabic'";
-f.fillText("صوّرني… وشاهد عالمي ينمو", 177, 565);
-// thin gold frame, like a book cover
-f.strokeStyle = "rgba(201,164,92,.9)"; f.lineWidth = 3; rr(f, 16, 16, W - 32, H - 32, 18); f.stroke();
+f.fillStyle = GOLD; f.font = "700 104px 'Aref Ruqaa'"; f.fillText("رزان العوض", W - M, 182);
+f.direction = "ltr"; f.textAlign = "right";
+f.fillStyle = IVORY; f.font = "700 25px Manrope"; f.letterSpacing = "7px"; f.fillText("RAZAN AL-AWADH", W - M + 7, 240); f.letterSpacing = "0px";
+f.direction = "rtl"; f.fillStyle = IVORY_SOFT; f.font = "600 25px 'IBM Plex Sans Arabic'"; f.fillText("مديرة منتجات وابتكار", W - M, 290);
+f.direction = "ltr"; f.font = "500 20px Manrope"; f.letterSpacing = "1.5px"; f.fillText("Product & Innovation Manager", W - M + 1.5, 322); f.letterSpacing = "0px";
+f.fillStyle = GOLD_SOFT; f.fillRect(W - M - 120, 360, 120, 2);
+const rows = [["linkedin", "linkedin.com/in/razan-alawadh"], ["github", "github.com/RZNpro"], ["mail", "razan.alawdh@gmail.com"], ["phone", "+966 50 788 7020"]];
+f.direction = "ltr"; f.textAlign = "left"; f.font = "600 19.5px Manrope";
+const colX = [400, 758], rowY = [412, 466];
+rows.forEach(([ic, text], i) => {
+  const x = colX[i % 2], y = rowY[Math.floor(i / 2)];
+  icon(f, ic, x, y - 19, 24);
+  f.fillStyle = IVORY; f.fillText(text, x + 36, y);
+});
+const Q = 300, qx = M - 10, qy = 90;
+f.fillStyle = IVORY; f.beginPath(); f.roundRect(qx, qy, Q, Q, 20); f.fill();
+f.drawImage(qr, qx + 16, qy + 16, Q - 32, Q - 32);
+f.direction = "rtl"; f.textAlign = "center"; f.fillStyle = GOLD; f.font = "600 21px 'IBM Plex Sans Arabic'";
+f.fillText("صوّر البطاقة… وشاهد عالمي ينمو", qx + Q / 2, qy + Q + 46);
+f.direction = "ltr"; f.font = "500 15px Manrope"; f.fillStyle = IVORY_SOFT; f.letterSpacing = "2px";
+f.fillText("SCAN · WATCH MY WORLD GROW", qx + Q / 2 + 1, qy + Q + 76); f.letterSpacing = "0px";
 
-/* ---------- BACK: quiet, with the mark and the address ---------- */
+/* ---------- BACK ---------- */
 const b = document.getElementById("back").getContext("2d");
-b.fillStyle = "#1F3127"; b.fillRect(0, 0, W, H);
-b.globalAlpha = .35; b.drawImage(trees, 0, trees.height * 0.38, trees.width, trees.height * 0.62, -60, 330, 1170, 1170 * (trees.height * 0.62) / trees.width); b.globalAlpha = 1;
-b.strokeStyle = "rgba(201,164,92,.9)"; b.lineWidth = 3; rr(b, 16, 16, W - 32, H - 32, 18); b.stroke();
+ground(b);
 b.textAlign = "center"; b.direction = "ltr";
-b.fillStyle = "#E8C66E"; b.font = "700 96px 'Aref Ruqaa'"; b.fillText("R✦", W / 2, 250);
-b.fillStyle = "#F3EFE3"; b.font = "700 30px Manrope"; b.letterSpacing = "12px"; b.fillText("RAZAN", W / 2 + 6, 320); b.letterSpacing = "0px";
-b.direction = "rtl"; b.font = "600 24px 'IBM Plex Sans Arabic'"; b.fillStyle = "#E8C66E"; b.fillText("ما وراء الأفكار", W / 2, 362);
-b.direction = "ltr"; b.font = "600 18px Manrope"; b.fillStyle = "#F3EFE3"; b.fillText("rznpro.github.io/razan-portfolio", W / 2, 520);
+b.fillStyle = GOLD; b.font = "700 150px 'Aref Ruqaa'"; b.fillText("R", W / 2 - 34, 300);
+b.save(); b.translate(W / 2 + 62, 250); b.beginPath();
+for (let i = 0; i < 8; i++) { const r = i % 2 ? 11 : 46, a = (i * Math.PI) / 4 - Math.PI / 2; b.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+b.closePath(); b.fill(); b.restore();
+b.fillStyle = IVORY; b.font = "700 34px Manrope"; b.letterSpacing = "16px"; b.fillText("RAZAN", W / 2 + 8, 378); b.letterSpacing = "0px";
+b.fillStyle = GOLD; b.font = "500 22px Manrope"; b.letterSpacing = "6px"; b.fillText("BEYOND IDEAS", W / 2 + 3, 420); b.letterSpacing = "0px";
+b.fillStyle = IVORY_SOFT; b.font = "500 18px Manrope"; b.letterSpacing = "1px"; b.fillText("rznpro.github.io/razan-portfolio", W / 2, 530); b.letterSpacing = "0px";
 
 window.cardReady = true;
 document.getElementById("log").textContent = "ready";

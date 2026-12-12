@@ -1,8 +1,9 @@
 # AR storybook — the business card that opens a world
 
 Scan the QR on the front of the card → `https://rznpro.github.io/razan-portfolio/ar/` opens in the phone's browser (no app).
-Tap **افتح الكاميرا**, point the camera at the card front: a leather book opens on the card, golden roots and blossoms grow
-across its pages, and the painted world rises as pop-up layers with five places:
+Tap **افتح الكاميرا**, point the camera at the card front: a ring of light opens on the card, a leather book (modelled in
+Blender) rises out of it and opens, and the painted world rises from its pages as pop-up layers with five places.
+The phone's tilt sensor keeps the world upright: on a table it sits on the card; on a screen or a wall it stands at the card's foot.
 
 | Place | Shows (from `assets/js/content.js`) |
 |---|---|
@@ -22,9 +23,10 @@ Without a camera (desktop, refused permission, unsupported browser) the same wor
 ## Files
 - `index.html`, `ar.css`, `ar.js`: the page, the camera / no-camera modes, panels.
 - `world.js`: the 3D storybook world and its opening sequence.
+- `assets/book.glb`: the book, made by `tools/book.py` in Blender (`Blender -b -P ar/tools/book.py -- ar/assets/book.glb`).
 - `assets/targets.mind`: the tracking data compiled from `assets/card-front.png`.
 - `assets/qr.png`: QR for the URL above (error correction H).
-- `print/razan-card-print.pdf`: front + back, 3.5 × 2 in with 1/8 in bleed, 300 dpi.
+- `print/razan-card-print.pdf`: front + back, 3.5 × 2 in with 1/8 in bleed, 300 dpi; `print/razan-card-preview.jpg` shows both faces.
 
 ## Changing the card front
 The camera recognises the printed front, so the two must match:

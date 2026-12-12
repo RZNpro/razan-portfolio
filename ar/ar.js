@@ -1,7 +1,7 @@
 /* The AR storybook page: starts the camera and tracks the card (MindAR), or shows the same world
    without a camera; turns taps on the world's places into panels filled from the site's content.js. */
 import * as THREE from "three";
-import { buildWorld } from "./world.js?v=1";
+import { buildWorld } from "./world.js?v=2";
 
 const C = window.CONTENT;
 const qs = new URLSearchParams(location.search);
@@ -164,6 +164,13 @@ function bindPicking(el, camera) {
 async function fontsReady() {
   try { await Promise.race([Promise.all(["700 40px 'Aref Ruqaa'", "700 40px 'IBM Plex Sans Arabic'", "600 20px 'IBM Plex Sans Arabic'", "700 20px Manrope"].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* fall back to system fonts */ }
 }
+let mindarP = null, worldP = null;
+const loadMindar = () => (mindarP ||= import("./vendor/mindar-image-three.prod.js"));
+function takeWorld() { const p = worldP || makeWorld(); worldP = null; return p; }
+function prepare() {
+  worldP ||= makeWorld();
+  if (matchMedia("(pointer: coarse)").matches) { loadMindar(); fetch("assets/targets.mind").catch(() => {}); }
+}
 async function makeWorld() {
   await fontsReady();
   return buildWorld({ places: PLACES.map((p) => ({ id: p.id, pos: p.pos, name: t(p.name), sub: t(p.sub) })), lang, reduced });
@@ -184,12 +191,12 @@ async function startView() {
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 50 : 36, innerWidth / innerHeight, 0.01, 20);
-  world = await makeWorld(); scene.add(world.root);
+  world = await takeWorld(); scene.add(world.root);
 
   // the printed card under the book, and a soft shadow on the table
   const loader = new THREE.TextureLoader();
   const cardTex = loader.load("assets/card-front.jpg"); cardTex.colorSpace = THREE.SRGBColorSpace; cardTex.anisotropy = 8;
-  const card = new THREE.Mesh(new THREE.BoxGeometry(1, 0.004, 600 / 1050), [null, null, null, null, null, null].map((_, i) => new THREE.MeshStandardMaterial(i === 2 ? { map: cardTex, roughness: 0.6 } : { color: 0xf3efe3 })));
+  const card = new THREE.Mesh(new THREE.BoxGeometry(1, 0.004, 600 / 1050), [null, null, null, null, null, null].map((_, i) => new THREE.MeshStandardMaterial(i === 2 ? { map: cardTex, roughness: 0.6 } : { color: 0x1a3226 })));
   card.position.y = -0.002; scene.add(card);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); const r = g.createRadialGradient(128, 128, 30, 128, 128, 128); r.addColorStop(0, "rgba(0,0,0,.55)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })() }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.006; scene.add(shadow);
@@ -240,10 +247,50 @@ async function startView() {
 }
 
 /* ---------- mode 2: the camera, tracking the printed card ---------- */
+// Gravity from the phone's tilt, in camera coordinates (x right, y up, z toward the viewer), so the world always
+// stands upright: on a table it sits on the card; on a wall or a screen it stands on a shelf at the card's foot.
+const D2R = Math.PI / 180;
+let gravityUp = null;
+function onTilt(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const b = e.beta * D2R, g = e.gamma * D2R;
+  let x = -Math.cos(b) * Math.sin(g), y = Math.sin(b), z = Math.cos(b) * Math.cos(g);
+  const a = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D2R;
+  const v = new THREE.Vector3(x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z).normalize();
+  if (!gravityUp) gravityUp = v; else gravityUp.lerp(v, 0.15).normalize();
+}
+function askTilt() {
+  // iOS needs this asked from the tap itself; elsewhere it just works or is absent
+  const D = window.DeviceOrientationEvent;
+  const p = D && typeof D.requestPermission === "function" ? D.requestPermission().catch(() => "denied") : Promise.resolve(D ? "granted" : "none");
+  return p.then((r) => { if (r === "granted") addEventListener("deviceorientation", onTilt); });
+}
+
+const _P = new THREE.Vector3(), _Q = new THREE.Quaternion(), _S = new THREE.Vector3();
+const _ax = new THREE.Vector3(), _ay = new THREE.Vector3(), _az = new THREE.Vector3();
+const _X = new THREE.Vector3(), _Y = new THREE.Vector3(), _Z = new THREE.Vector3(), _M = new THREE.Matrix4(), _T = new THREE.Quaternion();
+export function poseFromCard(cardMatrix, up, out) {
+  cardMatrix.decompose(_P, _Q, _S);
+  const s = _S.x;
+  _ax.set(1, 0, 0).applyQuaternion(_Q); _ay.set(0, 1, 0).applyQuaternion(_Q); _az.set(0, 0, 1).applyQuaternion(_Q);
+  // without a tilt sensor, the card's own face is "up" (the card is assumed to lie on a table)
+  _Y.copy(up && up.dot(_az) > -0.2 ? up : _az);
+  _X.copy(_ax).addScaledVector(_Y, -_ax.dot(_Y));
+  if (_X.lengthSq() < 0.1) _X.copy(_ay).addScaledVector(_Y, -_ay.dot(_Y)).applyAxisAngle(_Y, -Math.PI / 2);
+  _X.normalize(); _Z.crossVectors(_X, _Y).normalize(); _X.crossVectors(_Y, _Z);
+  const v = 1 - Math.min(1, Math.abs(_az.dot(_Y)));               // 0 lying flat … 1 standing upright
+  const pos = _P.clone().addScaledVector(_Y, -0.2857 * s * v).addScaledVector(_Z, 0.34 * s * v);
+  _M.makeBasis(_X, _Y, _Z); const q = new THREE.Quaternion().setFromRotationMatrix(_M);
+  q.multiply(_T.setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.28 * v)); // tip the pages toward you when the card is upright
+  out.compose(pos, q, new THREE.Vector3(s, s, s));
+  return v;
+}
+
 let mindar = null;
 async function startAR() {
   mode = "ar";
   if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) return camFailed("none");
+  const tilt = askTilt();
   $("intro").hidden = true; $("loading").hidden = false;
   try { // ask first, so we can tell a refusal apart from a missing camera
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
@@ -251,21 +298,25 @@ async function startAR() {
   } catch (e) { return camFailed(e && e.name === "NotAllowedError" ? "denied" : "none"); }
 
   try {
-    const [{ MindARThree }, w] = await Promise.all([import("./vendor/mindar-image-three.prod.js"), makeWorld()]);
+    const [{ MindARThree }, w] = await Promise.all([loadMindar(), takeWorld(), tilt]);
     world = w;
     mindar = new MindARThree({ container: $("stage"), imageTargetSrc: "assets/targets.mind", uiLoading: "no", uiScanning: "no", uiError: "no", filterMinCF: 0.0001, filterBeta: 0.001, warmupTolerance: 3, missTolerance: 8 });
     const { renderer, scene, camera } = mindar;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    world.root.rotation.x = Math.PI / 2; // the world stands up out of the card
-    const anchor = mindar.addAnchor(0); anchor.group.add(world.root);
+    const anchor = mindar.addAnchor(0);
+    world.root.matrixAutoUpdate = false; world.root.visible = false; scene.add(world.root);
     let started = false;
     anchor.onTargetFound = () => { $("scan").hidden = true; if (!started) { started = true; world.play(performance.now() / 1000); showUI("hintAr"); } };
     anchor.onTargetLost = () => { $("scan").hidden = false; };
     await mindar.start();
     $("loading").hidden = true; $("scan").hidden = false; $("exit").hidden = false;
     bindPicking($("stage"), camera);
-    renderer.setAnimationLoop(() => { world.update(performance.now() / 1000); renderer.render(scene, camera); });
+    renderer.setAnimationLoop(() => {
+      world.root.visible = anchor.group.visible;
+      if (anchor.group.visible) { poseFromCard(anchor.group.matrix, gravityUp, world.root.matrix); world.root.matrixWorldNeedsUpdate = true; }
+      world.update(performance.now() / 1000); renderer.render(scene, camera);
+    });
   } catch (e) {
     console.error(e); camFailed("none");
   }
@@ -279,7 +330,7 @@ function camFailed(kind) {
 function exitAll() {
   if (mindar) { try { mindar.renderer.setAnimationLoop(null); mindar.stop(); } catch (e) { /* already stopped */ } mindar = null; $("stage").innerHTML = ""; }
   if (stopView) { stopView(); stopView = null; }
-  world = null; flyTo = null; mode = null; closePanel();
+  world = null; flyTo = null; mode = null; closePanel(); prepare();
   ["scan", "places", "hint", "chip", "exit", "loading"].forEach((id) => ($(id).hidden = true)); $("intro").hidden = false;
   const u = new URL(location.href); u.searchParams.delete("mode"); history.replaceState(null, "", u);
 }
@@ -294,3 +345,4 @@ $("exit").onclick = exitAll;
 const mobile = matchMedia("(pointer: coarse)").matches;
 if (!mobile) { $("start-ar").classList.replace("primary", "ghost"); $("start-view").classList.replace("ghost", "primary"); $("start-view").after($("start-ar")); }
 if (qs.get("mode") === "view") startView();
+else (window.requestIdleCallback || ((f) => setTimeout(f, 400)))(prepare);
