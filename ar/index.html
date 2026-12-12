@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عالم رزان — كتاب يفتح من بطاقتي</title>
+<meta name="description" content="صوّر بطاقة رزان العوض ليفتح كتاب صغير ويرتفع منه عالمها: المكتبة والمدينة والغابة والنهر والبوابة.">
+<meta name="theme-color" content="#1F3127">
+<meta property="og:title" content="عالم رزان — كتاب يفتح من بطاقتي">
+<meta property="og:image" content="https://rznpro.github.io/razan-portfolio/assets/img/og.jpg">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Manrope:wght@600;700&display=swap">
+<link rel="stylesheet" href="ar.css?v=1">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="brand" href="../" data-i="back"><span class="brand-name">رزان</span><small data-t="backSite">إلى الموقع</small></a>
+  <div class="bar-end">
+    <button id="lang" class="pill" type="button" aria-label="Switch language">EN</button>
+    <button id="exit" class="pill" type="button" hidden data-t="exit">خروج</button>
+  </div>
+</header>
+
+<section id="intro" class="intro">
+  <div class="intro-card">
+    <img class="intro-art" src="assets/card-front.jpg" width="1050" height="600" alt="" data-alt="cardAlt">
+    <h1 data-t="title">افتح الكتاب</h1>
+    <p data-t="lead">وجّه كاميرتك نحو وجه بطاقتي، وسيفتح كتاب صغير يرتفع منه عالمي.</p>
+    <button id="start-ar" class="btn primary" type="button" data-t="startAr">افتح الكاميرا</button>
+    <button id="start-view" class="btn ghost" type="button" data-t="startView">شاهده بدون كاميرا</button>
+    <p class="fine" data-t="camNote">نطلب الكاميرا لنتعرف على البطاقة فقط. لا يُسجَّل أو يُرسل أي شيء.</p>
+  </div>
+</section>
+
+<div id="scan" class="scan" hidden>
+  <div class="scan-frame"><img src="assets/card-front.jpg" alt=""></div>
+  <p data-t="scanHint">وجّه الكاميرا نحو وجه البطاقة، الجهة التي عليها الباركود</p>
+</div>
+
+<div id="loading" class="loading" hidden><span class="spin"></span><p data-t="loading">نجهّز العالم…</p></div>
+
+<section id="cam-help" class="intro" hidden>
+  <div class="intro-card">
+    <h2 data-t="camTitle">ما قدرنا نفتح الكاميرا</h2>
+    <p id="cam-why" data-t="camWhy">اسمح للمتصفح باستخدام الكاميرا ثم حاول مرة ثانية.</p>
+    <ul class="steps">
+      <li data-t="camIos">آيفون: الإعدادات ← Safari ← الكاميرا ← اسمح.</li>
+      <li data-t="camAndroid">أندرويد: اضغط رمز القفل بجانب الرابط ← الأذونات ← الكاميرا ← اسمح.</li>
+      <li data-t="camApp">إذا فتحت الرابط داخل تطبيق (مثل إنستقرام)، افتحه في Safari أو Chrome.</li>
+    </ul>
+    <button id="retry" class="btn primary" type="button" data-t="retry">حاول مرة ثانية</button>
+    <button id="help-view" class="btn ghost" type="button" data-t="startView">شاهده بدون كاميرا</button>
+  </div>
+</section>
+
+<nav id="places" class="places" aria-label="أماكن العالم" hidden></nav>
+
+<aside id="panel" class="panel" aria-labelledby="panel-title" hidden>
+  <button id="panel-close" class="panel-close" type="button" aria-label="إغلاق">×</button>
+  <div id="panel-body" class="panel-body"></div>
+</aside>
+
+<div id="chip" class="chip" hidden></div>
+<p id="hint" class="hint" hidden></p>
+
+<script src="../assets/js/content.js?v=83"></script>
+<script type="module" src="ar.js?v=1"></script>
+</body>
+</html>

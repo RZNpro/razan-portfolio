@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Card maker — front, back, tracking target</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Manrope:wght@600;700&display=swap">
+<style>body{margin:0;background:#222;color:#eee;font:14px system-ui} canvas{display:block;margin:12px auto;max-width:96vw;box-shadow:0 10px 30px #000}</style>
+</head>
+<body>
+<!-- Draws the business card at print size (3.5 × 2 in at 300 dpi = 1050 × 600 px), front and back.
+     The FRONT is also the AR tracking target: re-run "compile" after any change to it. -->
+<canvas id="front" width="1050" height="600"></canvas>
+<canvas id="back" width="1050" height="600"></canvas>
+<p id="log" style="text-align:center"></p>
+<script type="module">
+const QR = new URLSearchParams(location.search).get("qr") || "../assets/qr.png";
+const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const A = "../../assets/img/art/2x/";
+await document.fonts.load("700 60px 'Aref Ruqaa'"); await document.fonts.load("600 20px 'IBM Plex Sans Arabic'"); await document.fonts.load("700 20px Manrope");
+const [sky, island, trees, qr] = await Promise.all([img(A + "sky.webp"), img(A + "island.webp"), img(A + "foreground.webp"), img(QR)]);
+const W = 1050, H = 600, gold = "#C9A45C", forest = "#2F4738", ivory = "#FAF7F0";
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+/* ---------- FRONT: the painted world, name, and the QR (all on the tracked face) ---------- */
+const f = document.getElementById("front").getContext("2d");
+f.drawImage(sky, -120, -60, 1320, 1320 * sky.height / sky.width);
+f.drawImage(island, 250, 8, 760, 760 * island.height / island.width);
+// foreground trees, both bottom corners
+f.save(); f.drawImage(trees, 0, trees.height * 0.38, trees.width * 0.3, trees.height * 0.62, -40, 300, 420, 420 * (trees.height * 0.62) / (trees.width * 0.3)); f.restore();
+f.save(); f.drawImage(trees, trees.width * 0.72, trees.height * 0.38, trees.width * 0.28, trees.height * 0.62, 690, 330, 380, 380 * (trees.height * 0.62) / (trees.width * 0.28)); f.restore();
+// soft ivory band for the text
+const band = f.createLinearGradient(0, 330, 0, 600); band.addColorStop(0, "rgba(250,247,240,0)"); band.addColorStop(.35, "rgba(250,247,240,.86)"); band.addColorStop(1, "rgba(250,247,240,.95)");
+f.fillStyle = band; f.fillRect(0, 330, W, 270);
+// name block (right)
+f.direction = "rtl"; f.textAlign = "right";
+f.fillStyle = forest; f.font = "700 70px 'Aref Ruqaa'"; f.fillText("رزان العوض", 1000, 470);
+f.fillStyle = gold; rr(f, 860, 492, 140, 4, 2); f.fill();
+f.fillStyle = forest; f.font = "600 27px 'IBM Plex Sans Arabic'"; f.fillText("مديرة منتجات وابتكار", 1000, 535);
+f.direction = "ltr"; f.textAlign = "right"; f.fillStyle = "#80604A"; f.font = "700 15px Manrope"; f.letterSpacing = "4px";
+f.fillText("RAZAN — BEYOND IDEAS", 1000, 568); f.letterSpacing = "0px";
+// QR tile (left) with a caption
+f.shadowColor = "rgba(20,30,24,.45)"; f.shadowBlur = 24; f.shadowOffsetY = 8;
+f.fillStyle = ivory; rr(f, 46, 262, 262, 262, 22); f.fill(); f.shadowColor = "transparent";
+f.strokeStyle = gold; f.lineWidth = 5; rr(f, 46, 262, 262, 262, 22); f.stroke();
+f.drawImage(qr, 58, 274, 238, 238);
+f.fillStyle = "rgba(31,49,39,.88)"; rr(f, 46, 538, 262, 40, 20); f.fill();
+f.direction = "rtl"; f.textAlign = "center"; f.fillStyle = "#E8C66E"; f.font = "600 19px 'IBM Plex Sans Arabic'";
+f.fillText("صوّرني… وشاهد عالمي ينمو", 177, 565);
+// thin gold frame, like a book cover
+f.strokeStyle = "rgba(201,164,92,.9)"; f.lineWidth = 3; rr(f, 16, 16, W - 32, H - 32, 18); f.stroke();
+
+/* ---------- BACK: quiet, with the mark and the address ---------- */
+const b = document.getElementById("back").getContext("2d");
+b.fillStyle = "#1F3127"; b.fillRect(0, 0, W, H);
+b.globalAlpha = .35; b.drawImage(trees, 0, trees.height * 0.38, trees.width, trees.height * 0.62, -60, 330, 1170, 1170 * (trees.height * 0.62) / trees.width); b.globalAlpha = 1;
+b.strokeStyle = "rgba(201,164,92,.9)"; b.lineWidth = 3; rr(b, 16, 16, W - 32, H - 32, 18); b.stroke();
+b.textAlign = "center"; b.direction = "ltr";
+b.fillStyle = "#E8C66E"; b.font = "700 96px 'Aref Ruqaa'"; b.fillText("R✦", W / 2, 250);
+b.fillStyle = "#F3EFE3"; b.font = "700 30px Manrope"; b.letterSpacing = "12px"; b.fillText("RAZAN", W / 2 + 6, 320); b.letterSpacing = "0px";
+b.direction = "rtl"; b.font = "600 24px 'IBM Plex Sans Arabic'"; b.fillStyle = "#E8C66E"; b.fillText("ما وراء الأفكار", W / 2, 362);
+b.direction = "ltr"; b.font = "600 18px Manrope"; b.fillStyle = "#F3EFE3"; b.fillText("rznpro.github.io/razan-portfolio", W / 2, 520);
+
+window.cardReady = true;
+document.getElementById("log").textContent = "ready";
+</script>
+</body>
+</html>

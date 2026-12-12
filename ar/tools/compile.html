@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Compile the AR tracking target</title>
+<!-- Turns the printed card front into MindAR's targets.mind. Re-run after changing the card front. -->
+<p id="log">compiling…</p>
+<script type="module">
+import { Compiler } from "../vendor/mindar-image.prod.js";
+const img = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = "../assets/card-front.png"; });
+const c = new Compiler();
+await c.compileImageTargets([img], (p) => (document.getElementById("log").textContent = "compiling… " + p.toFixed(0) + "%"));
+const buf = await c.exportData();
+window.mindData = buf;
+document.getElementById("log").textContent = "done " + buf.byteLength + " bytes";
+</script>
