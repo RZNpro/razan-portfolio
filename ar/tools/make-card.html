@@ -17,30 +17,23 @@ const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload =
 for (const f of ["700 90px 'Aref Ruqaa'", "600 20px 'IBM Plex Sans Arabic'", "700 20px 'IBM Plex Sans Arabic'", "700 20px Manrope", "600 20px Manrope", "500 20px Manrope"]) await document.fonts.load(f, "رزان العوض مديرة منتجات وابتكار Razan 0123");
 const qr = await img(QR);
 const W = 1050, H = 600;
-const GREEN = "#1F3A2C", GOLD = "#D4B36A", GOLD_SOFT = "rgba(212,179,106,.55)", IVORY = "#F4EFE2", IVORY_SOFT = "rgba(244,239,226,.72)";
+const GREEN = "#1A3325", GOLD = "#D4B36A", GOLD_SOFT = "rgba(212,179,106,.55)", IVORY = "#F4EFE2", IVORY_SOFT = "rgba(244,239,226,.72)";
 
 function ground(g, side) {
   // one forest green; large, soft, see-through curves sweeping across it (stronger on the back) and one faint soft star
   g.fillStyle = GREEN; g.fillRect(0, 0, W, H);
   const v = g.createRadialGradient(W * 0.55, H * 0.4, 60, W * 0.5, H * 0.5, W * 0.8);
-  v.addColorStop(0, "rgba(255,255,255,.025)"); v.addColorStop(1, "rgba(0,0,0,.16)"); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  v.addColorStop(0, "rgba(255,255,255,.012)"); v.addColorStop(1, "rgba(0,0,0,.2)"); g.fillStyle = v; g.fillRect(0, 0, W, H);
   // each sweep: a huge circle mostly off the card; its edge shows as a soft curve. [cx, cy, r, alpha]
   const sweeps = side === "front"
     ? [[1340, 900, 560, 0.06], [1460, 1120, 680, 0.04], [-300, -420, 640, 0.035]]
     : [[-260, -380, 760, 0.06], [1380, 1020, 640, 0.07], [1480, 1160, 700, 0.05], [-420, 1120, 760, 0.04]];
   for (const [cx, cy, r, al] of sweeps) {
     const gr = g.createRadialGradient(cx, cy, r * 0.82, cx, cy, r);
-    gr.addColorStop(0, `rgba(160,205,170,${al * 0.5})`); gr.addColorStop(0.985, `rgba(170,215,180,${al})`); gr.addColorStop(1, "rgba(170,215,180,0)");
+    gr.addColorStop(0, `rgba(160,205,170,${al * 0.3})`); gr.addColorStop(0.985, `rgba(170,215,180,${al})`); gr.addColorStop(1, "rgba(170,215,180,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
     g.strokeStyle = `rgba(212,179,106,${al * 1.6})`; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
   }
-  // a faint, soft four-point star (rounded, not sharp)
-  const [sx, sy, sr] = side === "front" ? [1004, 548, 26] : [930, 96, 30];
-  g.save(); g.translate(sx, sy); g.fillStyle = "rgba(170,215,180,.09)"; g.beginPath();
-  for (let k = 0; k < 4; k++) { const a0 = k * Math.PI / 2, a1 = a0 + Math.PI / 2;
-    g.lineTo(Math.cos(a0) * sr, Math.sin(a0) * sr);
-    g.quadraticCurveTo(Math.cos(a0 + Math.PI / 4) * sr * 0.16, Math.sin(a0 + Math.PI / 4) * sr * 0.16, Math.cos(a1) * sr, Math.sin(a1) * sr); }
-  g.closePath(); g.fill(); g.restore();
 }
 const icons = {
   linkedin: new Path2D("M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"),
