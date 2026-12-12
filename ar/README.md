@@ -23,6 +23,8 @@ Without a camera (desktop, refused permission, unsupported browser) the same wor
 ## Files
 - `index.html`, `ar.css`, `ar.js`: the page, the camera / no-camera modes, panels.
 - `world.js`: the 3D storybook world and its opening sequence.
+- `assets/social.glb`: the Gateway's four contact objects (stone arch, crystals, sealed letter, lantern), made by `tools/social.py`
+  (`Blender -b -P ar/tools/social.py -- ar/assets/social.glb ar/tools/logos`).
 - `assets/book.glb`: the book, made by `tools/book.py` in Blender (`Blender -b -P ar/tools/book.py -- ar/assets/book.glb`).
 - `assets/targets.mind`: the tracking data compiled from `assets/card-front.png`.
 - `assets/qr.png`: QR for the URL above (error correction H).

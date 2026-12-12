@@ -136,9 +136,10 @@ function softCrop(img, sx, sy, sw, sh, fade, outW) {
 /* ---------- the world ---------- */
 export async function buildWorld({ places, lang = "ar", reduced = false, base = "" }) {
   const root = new THREE.Group();
-  const [skyImg, fgImg, islandImg, gltf] = await Promise.all([
+  const loader = new GLTFLoader();
+  const [skyImg, fgImg, islandImg, gltf, socialGltf] = await Promise.all([
     loadImg(ART + "sky.webp"), loadImg(ART + "foreground.webp"), loadImg(ART + "island.webp"),
-    new GLTFLoader().loadAsync(base + "assets/book.glb")
+    loader.loadAsync(base + "assets/book.glb"), loader.loadAsync(base + "assets/social.glb")
   ]);
 
   /* light that travels with the world, wherever the card is */
@@ -255,41 +256,42 @@ export async function buildWorld({ places, lang = "ar", reduced = false, base = 
   function addObj(id, mesh, x, z, lift, name) {
     const g = new THREE.Group(); g.position.set(x, lift, z); g.add(mesh);
     const lb = labelTex(name); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: lb.t, transparent: true, depthWrite: false }));
-    const lh = 0.02; s.scale.set(lh * lb.aspect, lh, 1); s.center.set(0.5, 1); s.position.y = -0.03; g.add(s);
-    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
+    const lh = 0.02; s.scale.set(lh * lb.aspect, lh, 1); s.center.set(0.5, 1); s.position.y = -0.052; g.add(s);
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
     hit.userData = { social: id }; g.add(hit); pickables.push(hit);
     g.scale.setScalar(0.0001); gate.add(g); objs.push({ id, g, base: lift });
   }
-  const portal = new THREE.Group();
-  portal.add(new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0035, 12, 48), goldMat));
-  const swirl = new THREE.Mesh(new THREE.CircleGeometry(0.03, 48), new THREE.MeshBasicMaterial({
-    map: canvasTex(256, 256, (g, w) => {
-      const r = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2); r.addColorStop(0, "#fffbe8"); r.addColorStop(0.35, "#7fb6e6"); r.addColorStop(1, "#1d4f8a");
-      g.fillStyle = r; g.fillRect(0, 0, w, w); g.strokeStyle = "rgba(255,240,200,.55)"; g.lineWidth = 5;
-      for (let k = 0; k < 6; k++) { g.beginPath(); for (let a = 0; a < 9; a += 0.1) { const rr = a * 13; g.lineTo(w / 2 + Math.cos(a + k) * rr, w / 2 + Math.sin(a + k) * rr); } g.stroke(); }
-    }), transparent: true, opacity: 0.92, side: THREE.DoubleSide }));
-  portal.add(swirl);
-  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.02, 0), new THREE.MeshStandardMaterial({ color: 0xbfe6dc, emissive: 0x2f6b5c, emissiveIntensity: 0.5, roughness: 0.15, metalness: 0.3, flatShading: true, transparent: true, opacity: 0.92 }));
-  crystal.scale.y = 1.5;
-  const letter = new THREE.Group();
-  letter.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.034, 0.002), new THREE.MeshStandardMaterial({ map: canvasTex(256, 174, (g, w, h) => {
-    g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, w, h); g.strokeStyle = "#d9c9a4"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(w / 2, h * 0.58); g.lineTo(w, 0); g.stroke();
-    g.strokeStyle = "#C9A45C"; g.strokeRect(6, 6, w - 12, h - 12);
-  }), roughness: 0.9 })));
-  const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 20), new THREE.MeshStandardMaterial({ color: 0x8e2b3a, roughness: 0.5, metalness: 0.2 }));
-  seal.rotation.x = Math.PI / 2; seal.position.set(0, -0.002, 0.002); letter.add(seal);
-  const lantern = new THREE.Group();
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.026, 6), new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffc35a, emissiveIntensity: 1.2, transparent: true, opacity: 0.85 }));
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.012, 6), goldMat); cap.position.y = 0.019;
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.004, 6), goldMat); foot.position.y = -0.015;
-  const lglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); lglow.scale.setScalar(0.07);
-  lantern.add(glass, cap, foot, lglow);
+  // the four objects were modelled in Blender (tools/social.py): stone arch, crystals, sealed letter, lantern
+  const crystalMat = new THREE.MeshStandardMaterial({ color: 0xc4ece0, emissive: 0x3b8a73, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.2, flatShading: true, transparent: true, opacity: 0.9 });
+  const tune = { gold: goldMat, crystal: crystalMat };
+  function model(name, height) {
+    const o = socialGltf.scene.getObjectByName(name); o.position.set(0, 0, 0);
+    o.traverse((m) => {
+      if (!m.isMesh) return;
+      const n = m.material.name;
+      if (tune[n]) m.material = tune[n];
+      else if (n === "portal") { m.material.emissive.set(0x6fb0ff); m.material.emissiveIntensity = 1.1; }
+      else if (n === "glass") { m.material.transparent = true; m.material.opacity = 0.85; m.material.emissive.set(0xffc35a); m.material.emissiveIntensity = 1.2; }
+    });
+    const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3());
+    const k = height / size.y, holder = new THREE.Group(); holder.add(o);
+    o.scale.multiplyScalar(k); o.position.y = -box.min.y * k - height / 2;   // centred on the holder
+    return holder;
+  }
+  const portal = model("linkedin", 0.095);
+  const crystal = model("github", 0.088);
+  const letter = model("email", 0.066);
+  const lantern = model("whatsapp", 0.098);
+  const lglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7 })); lglow.scale.setScalar(0.11);
+  lantern.add(lglow);
+  const pglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x9cc8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45 })); pglow.scale.setScalar(0.09);
+  portal.add(pglow);
   // symmetric about the spine, in reading order (right to left in Arabic)
-  const order = lang === "ar" ? [0.135, 0.045, -0.045, -0.135] : [-0.135, -0.045, 0.045, 0.135];
-  addObj("linkedin", portal, order[0], 0, 0.05, "LinkedIn");
-  addObj("github", crystal, order[1], 0, 0.05, "GitHub");
-  addObj("email", letter, order[2], 0, 0.045, lang === "ar" ? "البريد" : "Email");
-  addObj("whatsapp", lantern, order[3], 0, 0.04, lang === "ar" ? "واتساب" : "WhatsApp");
+  const order = lang === "ar" ? [0.2, 0.067, -0.067, -0.2] : [-0.2, -0.067, 0.067, 0.2];
+  addObj("linkedin", portal, order[0], 0, 0.065, "LinkedIn");
+  addObj("github", crystal, order[1], 0, 0.062, "GitHub");
+  addObj("email", letter, order[2], 0, 0.055, lang === "ar" ? "البريد" : "Email");
+  addObj("whatsapp", lantern, order[3], 0, 0.066, lang === "ar" ? "واتساب" : "WhatsApp");
 
   /* ----- timeline ----- */
   let t0 = null, selected = null;
@@ -348,7 +350,8 @@ export async function buildWorld({ places, lang = "ar", reduced = false, base = 
       o.g.scale.setScalar(Math.max(0.0001, k * (selected === o.id ? 1.2 : 1)));
       o.g.position.y = o.base + Math.sin(now * 1.4 + i * 1.7) * 0.004;
     });
-    swirl.rotation.z -= 0.02; crystal.rotation.y += 0.012; letter.rotation.z = Math.sin(now * 1.1) * 0.12;
+    pglow.material.opacity = 0.35 + Math.sin(now * 2) * 0.12; lglow.material.opacity = 0.6 + Math.sin(now * 3.1) * 0.1;
+    crystal.rotation.y = Math.sin(now * 0.6) * 0.35; letter.rotation.z = Math.sin(now * 1.1) * 0.08; lantern.rotation.z = Math.sin(now * 1.3) * 0.05;
   }
 
   function placeWorld(id) { const m = markers.find((x) => x.id === id); const v = new THREE.Vector3(); (m ? m.g : gate).getWorldPosition(v); return v; }

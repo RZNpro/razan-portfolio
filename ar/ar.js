@@ -1,7 +1,7 @@
 /* The AR storybook page: starts the camera and tracks the card (MindAR), or shows the same world
    without a camera; turns taps on the world's places into panels filled from the site's content.js. */
 import * as THREE from "three";
-import { buildWorld } from "./world.js?v=2";
+import { buildWorld } from "./world.js?v=3";
 
 const C = window.CONTENT;
 const qs = new URLSearchParams(location.search);
@@ -13,11 +13,10 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
 
 const UI = {
-  title: { ar: "افتح الكتاب", en: "Open the book" },
-  lead: { ar: "وجّه كاميرتك نحو وجه بطاقتي، وسيفتح كتاب صغير يرتفع منه عالمي.", en: "Point your camera at the front of my card, and a small book opens with my world rising from it." },
+  title: { ar: "استكشف العالم!", en: "Explore the world!" },
+  lead: { ar: "وجّه كاميرتك نحو الباركود.", en: "Point your camera at the QR code." },
   startAr: { ar: "افتح الكاميرا", en: "Open the camera" },
   startView: { ar: "شاهده بدون كاميرا", en: "View it without a camera" },
-  camNote: { ar: "نطلب الكاميرا لنتعرف على البطاقة فقط. لا يُسجَّل أو يُرسل أي شيء.", en: "The camera is used only to recognise the card. Nothing is recorded or sent." },
   scanHint: { ar: "وجّه الكاميرا نحو وجه البطاقة، الجهة التي عليها الباركود", en: "Point the camera at the front of the card, the side with the QR code" },
   loading: { ar: "نجهّز العالم…", en: "Preparing the world…" },
   camTitle: { ar: "ما قدرنا نفتح الكاميرا", en: "We couldn't open the camera" },
