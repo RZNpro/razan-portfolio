@@ -102,8 +102,9 @@ def render(url, out):
     def written():
         if not os.path.exists(out):
             return False
-        s1 = os.path.getsize(out); time.sleep(0.2)
-        return s1 > 0 and s1 == os.path.getsize(out)
+        # a finished PDF always ends with %%EOF; a stable size alone can catch it half-written
+        with open(out, "rb") as f:
+            return b"%%EOF" in f.read()[-32:]
     if not spin(written, 30):
         raise RuntimeError("PDF was not written: " + out)
     win.close()
