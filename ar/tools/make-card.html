@@ -14,7 +14,7 @@
 <script type="module">
 const QR = new URLSearchParams(location.search).get("qr") || "../assets/qr.png";
 const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-for (const f of ["700 90px 'Aref Ruqaa'", "600 20px 'IBM Plex Sans Arabic'", "700 20px 'IBM Plex Sans Arabic'", "700 20px Manrope", "600 20px Manrope", "500 20px Manrope"]) await document.fonts.load(f, "رزان العوض مديرة منتجات وابتكار Razan 0123");
+for (const f of ["700 90px 'Aref Ruqaa'", "600 20px 'IBM Plex Sans Arabic'", "700 20px 'IBM Plex Sans Arabic'", "700 20px Manrope", "600 20px Manrope", "500 20px Manrope"]) await document.fonts.load(f, "رزان العوض مديرة منتجات وابتكار Razan 0123 linkedin.com/in @+-");
 const qr = await img(QR);
 const W = 1050, H = 600;
 const GREEN = "#1A3325", GOLD = "#D4B36A", GOLD_SOFT = "rgba(212,179,106,.55)", IVORY = "#F4EFE2", IVORY_SOFT = "rgba(244,239,226,.72)";
@@ -59,8 +59,8 @@ f.fillStyle = IVORY; f.font = "700 25px Manrope"; f.letterSpacing = "7px"; f.fil
 f.direction = "rtl"; f.fillStyle = IVORY_SOFT; f.font = "600 25px 'IBM Plex Sans Arabic'"; f.fillText("مديرة منتجات وابتكار", W - M, 290);
 f.direction = "ltr"; f.font = "500 20px Manrope"; f.letterSpacing = "1.5px"; f.fillText("Product & Innovation Manager", W - M + 1.5, 322); f.letterSpacing = "0px";
 f.fillStyle = GOLD_SOFT; f.fillRect(W - M - 120, 360, 120, 2);
-const rows = [["linkedin", "linkedin.com/in/razan-alawadh"], ["github", "github.com/RZNpro"], ["mail", "razan.alawdh@gmail.com"], ["phone", "+966 50 788 7020"]];
-f.direction = "ltr"; f.textAlign = "left"; f.font = "600 19.5px Manrope";
+const rows = [["linkedin", "linkedin.com/in/razan-a-6a3841389"], ["github", "github.com/RZNpro"], ["mail", "razan.alawdh@gmail.com"], ["phone", "+966 50 788 7020"]];
+f.direction = "ltr"; f.textAlign = "left"; f.font = "600 17.5px Manrope";
 const colX = [400, 758], rowY = [412, 466];
 rows.forEach(([ic, text], i) => {
   const x = colX[i % 2], y = rowY[Math.floor(i / 2)];
