@@ -60,12 +60,12 @@ f.direction = "rtl"; f.fillStyle = IVORY_SOFT; f.font = "600 25px 'IBM Plex Sans
 f.direction = "ltr"; f.font = "500 20px Manrope"; f.letterSpacing = "1.5px"; f.fillText("Product & Innovation Manager", W - M + 1.5, 322); f.letterSpacing = "0px";
 f.fillStyle = GOLD_SOFT; f.fillRect(W - M - 120, 360, 120, 2);
 const rows = [["linkedin", "linkedin.com/in/razan-a-6a3841389"], ["github", "github.com/RZNpro"], ["mail", "razan.alawdh@gmail.com"], ["phone", "+966 50 788 7020"]];
-f.direction = "ltr"; f.textAlign = "left"; f.font = "600 17.5px Manrope";
+f.direction = "ltr"; f.textAlign = "left"; f.font = "600 19.5px Manrope";
 const colX = [400, 758], rowY = [412, 466];
 rows.forEach(([ic, text], i) => {
   const x = colX[i % 2], y = rowY[Math.floor(i / 2)];
   icon(f, ic, x, y - 12, 24);                       // icon box y-12 … y+12, centre y
-  f.textBaseline = "middle"; f.fillStyle = IVORY; f.fillText(text, x + 36, y + 1.5); f.textBaseline = "alphabetic";
+  f.textBaseline = "middle"; f.fillStyle = IVORY; f.font = `600 ${ic === "linkedin" ? 17.5 : 19.5}px Manrope`; f.fillText(text, x + 36, y + 1.5); f.textBaseline = "alphabetic";
 });
 const Q = 300, qx = M - 10, qy = 90;
 f.fillStyle = IVORY; f.beginPath(); f.roundRect(qx, qy, Q, Q, 20); f.fill();
