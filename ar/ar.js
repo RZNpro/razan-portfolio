@@ -49,7 +49,7 @@ const PLACES = [
 const P = C.person;
 const SITE = "../";
 const SOCIAL = {
-  linkedin: { name: "LinkedIn", href: P.linkedin, sub: "linkedin.com/in/razan-alawadh" },
+  linkedin: { name: "LinkedIn", href: P.linkedin, sub: "linkedin.com/in/razan-a-6a3841389" },
   github: { name: "GitHub", href: P.github, sub: "github.com/RZNpro" },
   email: { name: { ar: "البريد", en: "Email" }, href: "mailto:" + P.email, sub: P.email },
   whatsapp: { name: { ar: "واتساب", en: "WhatsApp" }, href: "https://wa.me/" + P.phone.replace(/\D/g, ""), sub: P.phone },

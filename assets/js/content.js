@@ -44,7 +44,7 @@ window.CONTENT = {
     },
     "email": "razan.alawdh@gmail.com",
     "phone": "+966 50 788 7020",
-    "linkedin": "https://www.linkedin.com/in/razan-alawadh",
+    "linkedin": "https://www.linkedin.com/in/razan-a-6a3841389",
     "github": "https://github.com/RZNpro",
     "cv": "cv.html",
     "roles": {
@@ -916,8 +916,8 @@ window.CONTENT = {
         "en": "Esports World Cup Promo Game"
       },
       "kicker": {
-        "ar": "مشروع تسويقي تفاعلي بمفهوم التلعيب — GamifierSA",
-        "en": "Interactive marketing game — GamifierSA internship"
+        "ar": "مشروع تسويقي تفاعلي بمفهوم التلعيب — Gifiring",
+        "en": "Interactive marketing game — Gifiring internship"
       },
       "summary": {
         "ar": "لعبة ويب منشورة تجمع لعبة ذاكرة ورواية مرئية مصغّرة بنهايات متعددة، بهوية مستوحاة من الصحراء السعودية.",
@@ -1517,8 +1517,8 @@ window.CONTENT = {
         "en": "Digital Product & Development Intern"
       },
       "org": {
-        "ar": "GamifierSA",
-        "en": "GamifierSA"
+        "ar": "Gifiring",
+        "en": "Gifiring"
       },
       "date": "2024",
       "points": {
