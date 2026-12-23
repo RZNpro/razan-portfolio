@@ -119,19 +119,21 @@
         <p class="p-kick">${esc(t(p.kicker))}</p>
         ${big ? `<p class="p-sum">${esc(t(p.summary))}</p><p class="p-role">${ic("compass")}<span>${esc(t(p.role))}</span></p>` : ""}
         <p class="tags">${p.tags.slice(0, big ? 4 : 3).map((x) => `<span>${esc(x)}</span>`).join("")}</p>
-        <div class="p-foot">${award}<a class="more" href="${href}">${t(u.caseStudy)} ${ic("arrow", "dir")}</a></div>
+        <div class="p-foot">${award}<a class="more" href="${href}" tabindex="-1" aria-hidden="true">${t(u.caseStudy)} ${ic("arrow", "dir")}</a></div>
       </div>
     </article>`;
   }
 
   function projects() {
-    const u = C.ui; const feat = C.projects.filter((p) => p.featured); const rest = C.projects.filter((p) => !p.featured);
-    const shown = rest.filter((p) => filter === "all" || p.cat === filter);
+    const u = C.ui; const feat = C.projects.filter((p) => p.featured);
+    // "All work" lists every project, featured ones included, so no category is ever empty.
+    const count = (k) => C.projects.filter((p) => k === "all" || p.cat === k).length;
+    const shown = C.projects.filter((p) => filter === "all" || p.cat === filter);
     document.getElementById("projects").innerHTML = `<div class="wrap">
       ${head(t(u.nav.projects), t(u.sel), t(u.selSub), "projects")}
       <div class="feat">${feat.map((p) => projCard(p, true)).join("")}</div>
       <div class="all-h rv"><h3>${t(u.allProjects)}</h3>
-        <div class="filters" role="tablist">${Object.keys(C.categories).map((k) => `<button role="tab" aria-selected="${k === filter}" data-f="${k}">${esc(t(C.categories[k]))}</button>`).join("")}</div>
+        <div class="filters" role="tablist">${Object.keys(C.categories).filter((k) => count(k)).map((k) => `<button role="tab" aria-selected="${k === filter}" data-f="${k}">${esc(t(C.categories[k]))}<span class="n">${count(k)}</span></button>`).join("")}</div>
       </div>
       <div class="pgrid">${shown.map((p) => projCard(p, false)).join("")}</div>
     </div>`;
@@ -144,7 +146,7 @@
       ${head(t(u.nav.experience), t(u.expT), "", "experience")}
       <ol class="tl">${C.experience.map((e) => `<li class="rv">
         <span class="tl-dot"></span>
-        <div class="tl-card"><p class="tl-date">${e.date}</p><h3>${esc(t(e.role))}</h3><p class="tl-org">${esc(t(e.org))}</p>
+        <div class="tl-card"><p class="tl-date">${esc(t(e.date))}</p><h3>${esc(t(e.role))}</h3><p class="tl-org">${esc(t(e.org))}</p>
         <ul>${t(e.points).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></li>`).join("")}</ol>
     </div>`;
   }

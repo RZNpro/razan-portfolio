@@ -77,7 +77,7 @@ window.ICONS = {
           <button class="btn btn-ghost sm theme" id="theme-btn" aria-label="${App.lang === "ar" ? "تبديل الوضع الغامق والفاتح" : "Toggle dark mode"}">${App.icon(App.theme() === "dark" ? "sun" : "moon")}</button>
           <button class="btn btn-ghost sm lang" id="lang-btn" aria-label="Switch language">${App.icon("globe")}<span>${App.lang === "ar" ? "EN" : "عربي"}</span></button>
           <a class="btn btn-solid sm cv" href="cv.html">${App.icon("download")}<span>${App.t(u.cv)}</span></a>
-          <button class="btn btn-ghost sm burger" id="burger" aria-label="Menu" aria-expanded="false">${App.icon("menu")}</button>
+          <button class="btn btn-ghost sm burger" id="burger" aria-label="${App.lang === "ar" ? "القائمة" : "Menu"}" aria-expanded="false">${App.icon("menu", "i-menu")}${App.icon("close", "i-close")}</button>
         </div>
       </div>`;
     document.getElementById("lang-btn").onclick = () => App.setLang(App.lang === "ar" ? "en" : "ar");
@@ -85,8 +85,12 @@ window.ICONS = {
     document.getElementById("theme-btn").onclick = flipTheme;
     document.getElementById("theme-btn-m").onclick = flipTheme;
     const burger = document.getElementById("burger"), nav = document.getElementById("main-nav");
-    burger.onclick = () => { const o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); };
-    nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
+    // The menu button turns into an X while open; a tap outside, Escape or picking a link closes it.
+    const setMenu = (o) => { nav.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); };
+    burger.onclick = (e) => { e.stopPropagation(); setMenu(!nav.classList.contains("open")); };
+    nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+    document.addEventListener("click", (e) => { if (nav.classList.contains("open") && !nav.contains(e.target)) setMenu(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); burger.focus(); } });
   };
 
   App.footer = () => {

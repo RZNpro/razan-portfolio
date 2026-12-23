@@ -3,7 +3,7 @@
 :root {
   --forest: #405D4B; --forest-d: #2F4738; --sage: #A8B99D; --sage-l: #DCE4D3;
   --ivory: #F3EFE3; --paper: #FAF7F0; --walnut: #80604A; --burgundy: #814B50; --gold: #C9A45C;
-  --ink: #26302A; --muted: #5F665C; --line: rgba(64, 93, 75, .16);
+  --ink: #26302A; --muted: #4D554B; --line: rgba(64, 93, 75, .16);
   --sky1: #E6EEE6; --sky2: #F1EDE4; --sky3: #E9E3EF;
   --r: 22px; --r-sm: 14px; --shadow: 0 1px 2px rgba(40,50,40,.06), 0 10px 30px -12px rgba(40,55,40,.22);
   --f-body: "Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif;
@@ -56,7 +56,12 @@ html[dir="rtl"] .ic.dir { transform: scaleX(-1); }
 .nav a:hover { color: var(--forest-d); background: rgba(255,255,255,.7); }
 .nav a.on { background: var(--paper); color: var(--forest-d); box-shadow: var(--shadow); }
 .hdr-act { display: flex; gap: 8px; align-items: center; }
-.burger { display: none; }
+.burger { display: none; position: relative; }
+.burger .ic { transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .16s ease; }
+.burger .i-close { position: absolute; inset: 0; margin: auto; opacity: 0; transform: rotate(-90deg) scale(.6); }
+.burger[aria-expanded="true"] .i-menu { opacity: 0; transform: rotate(90deg) scale(.6); }
+.burger[aria-expanded="true"] .i-close { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .burger .ic { transition: none; } }
 @media (max-width: 1180px) { .nav a .ic { display: none; } }
 @media (max-width: 1020px) {
   .burger { display: inline-flex; }
@@ -140,6 +145,15 @@ html[lang="ar"] .about-txt .lead { font: 500 1.3rem/1.8 var(--f-body); }
 html[lang="ar"] .p-meta { letter-spacing: 0; font-size: .85rem; }
 .pcard h3 { font-size: 1.6rem; }
 .pcard h3 a { text-decoration: none; }
+/* The whole card is one link: the title's link stretches over it. */
+.pcard { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pcard h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.pcard h3 a:focus-visible { outline: none; }
+.pcard:has(h3 a:focus-visible) { outline: 2.5px solid var(--forest); outline-offset: 3px; }
+.pcard:active { transform: translateY(-2px) scale(.985); transition-duration: .12s; }
+.pcard .more { transition: gap .25s ease, color .2s; }
+.pcard:hover .more { gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .pcard, .pcard:hover, .pcard:active { transform: none; } }
 .p-kick { color: var(--muted); font-weight: 500; }
 .p-sum { color: var(--ink); }
 .p-role { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; color: var(--forest); font-weight: 600; }
@@ -162,6 +176,8 @@ html[lang="ar"] .p-meta { letter-spacing: 0; font-size: .85rem; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .filters button { font: 600 .86rem var(--f-body); padding: .5em 1em; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.6); color: var(--muted); cursor: pointer; }
 .filters button[aria-selected="true"] { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.filters button .n { display: inline-block; min-width: 1.6em; margin-inline-start: .45em; padding: 0 .4em; border-radius: 999px; background: rgba(62,90,71,.1); font-size: .78em; font-variant-numeric: tabular-nums; text-align: center; }
+.filters button[aria-selected="true"] .n { background: rgba(243,239,227,.2); }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
 
 /* experience timeline */
@@ -473,7 +489,7 @@ html[data-theme="dark"] .wcard { background: #24362A; }
 .tw:hover, .tw:focus, .tw.open { animation-play-state: paused; background: rgba(255,253,247,.82); z-index: 3; outline: none; }
 .tw .who { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: #2F4738; }
 .tw .who b { font-weight: 700; } .tw .who span { color: #5F665C; font-size: 11.5px; } .tw .who span::before { content: "· "; }
-.tw p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.55; color: #26302A; }
+.tw p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.55; color: #26302A; }
 .tw .full { display: none; }
 .tw:hover .full, .tw:focus .full, .tw.open .full { display: block; } .tw:hover .full ~ *, .tw:has(.full):is(:hover, :focus, .open) .short { display: none; }
 @media (max-width: 760px) { .wsky { height: 420px; } .tw { max-width: 240px; } }

@@ -90,7 +90,7 @@ window.CONTENT = {
       "en": "What I'm looking for"
     },
     "seeking": {
-      "ar": "فرص أتعامل فيها مع الأفكار: أحتضنها، أطوّرها، وأحوّلها إلى منتجات — رقمية أو حقيقية ذات اثر — كمستشارة مشاريع، أو مطوّرة أعمال، أو مديرة منتج. \n",
+      "ar": "فرص أتعامل فيها مع الأفكار: أحتضنها، أطوّرها، وأحوّلها إلى منتجات — رقمية أو حقيقية ذات أثر — كمستشارة مشاريع، أو مطوّرة أعمال، أو مديرة منتج. \n",
       "en": "Opportunities where I engage with ideas: incubate them, develop them, and turn them into products — digital or real with impact — as a project consultant, business developer, or product manager."
     },
     "lead": {
@@ -1461,7 +1461,10 @@ window.CONTENT = {
         "ar": "أكاديمية مطوري Apple | أكاديمية طويق، الرياض",
         "en": "Apple Developer Academy | Tuwaiq Academy, Riyadh"
       },
-      "date": "2026 – Present",
+      "date": {
+        "ar": "2026 – الآن",
+        "en": "2026 – Present"
+      },
       "points": {
         "ar": [
           "برنامج مدته تسعة أشهر بالتعلم عبر التحديات: البحث والتصميم وتجربة المستخدم والنماذج الأولية والتسويق وتطوير Swift و الأعمال و الذكاء الاصطناعي.",
@@ -1575,7 +1578,7 @@ window.CONTENT = {
         "ar": [
           "قدت حلاً تسويقياً بالتلعيب لكأس العالم للرياضات الإلكترونية (EWC)، من الفكرة ودراسة الجدوى حتى النشر.",
           "بنيت واختبرت نماذج إثبات المفهوم، وأعددت تقارير الأداء المستخدمة في تقييم النتائج.",
-          "صممت و طورت المرئيات، الاحداث، الالعاب في اللعبة، وطورتها ثم نشرتها."
+          "صممت وطوّرت المرئيات والأحداث والألعاب في اللعبة، ثم نشرتها."
         ],
         "en": [
           "Led a gamified marketing solution to drive engagement with the Esports World Cup (EWC), from concept and feasibility study to deployment.",
@@ -1811,7 +1814,7 @@ window.CONTENT = {
       },
       {
         "t": {
-          "ar": "ادارة المنتجات الرقمية والابتكار",
+          "ar": "إدارة المنتجات الرقمية والابتكار",
           "en": "Digital product management and innovation"
         },
         "o": {

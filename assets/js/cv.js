@@ -29,7 +29,7 @@
       <div class="cv-grid">
         <div class="cv-main">
           ${sec(L("النبذة المهنية", "Professional Summary"), `<p>${esc(t(C.about.lead))} ${esc(t(C.about.body))}</p>`)}
-          ${sec(L("الخبرات", "Experience"), C.experience.map((e) => `<div class="cv-item"><div class="cv-row"><b>${esc(t(e.role))}</b><span>${esc(e.date)}</span></div><p class="cv-org">${esc(t(e.org))}</p><ul>${t(e.points).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join(""))}
+          ${sec(L("الخبرات", "Experience"), C.experience.map((e) => `<div class="cv-item"><div class="cv-row"><b>${esc(t(e.role))}</b><span>${esc(t(e.date))}</span></div><p class="cv-org">${esc(t(e.org))}</p><ul>${t(e.points).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join(""))}
           ${sec(L("المشاريع", "Projects"), projects.map((x) => `<div class="cv-item"><div class="cv-row"><b>${esc(t(x.title))}</b><span>${esc(x.year || "")}</span></div><p class="cv-org">${esc(t(x.role))}${x.award ? ` · <em>${esc(t(x.award))}</em>` : ""}</p><p>${esc(t(x.summary))}</p></div>`).join(""))}
         </div>
         <aside class="cv-side">

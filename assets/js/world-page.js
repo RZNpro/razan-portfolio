@@ -14,7 +14,7 @@
     if (id === "about") {
       body = `<p>${esc(t(C.about.lead))}</p><ul class="d-list">${C.about.facts.map((f) => `<li><div><span><small>${esc(t(f.k))}</small><b>${esc(t(f.v))}</b></span></div></li>`).join("")}</ul>`;
     } else if (id === "experience") {
-      body = `<ul class="d-list">${C.experience.map((e) => `<li><div><span><b>${esc(t(e.role))}</b><small>${esc(t(e.org))}</small></span><small dir="ltr">${e.date}</small></div></li>`).join("")}</ul>`;
+      body = `<ul class="d-list">${C.experience.map((e) => `<li><div><span><b>${esc(t(e.role))}</b><small>${esc(t(e.org))}</small></span><small dir="auto">${esc(t(e.date))}</small></div></li>`).join("")}</ul>`;
     } else if (id === "projects") {
       body = `<ul class="d-list">${C.projects.map((p) => row(`project.html?p=${p.slug}`, t(p.title), t(p.kicker), p.award ? `<span class="award">${ic("medal")}</span>` : "")).join("")}</ul>`;
     } else if (id === "achievements") {

@@ -103,7 +103,7 @@ const RENDER = {
   river(pl) {
     return head(pl) +
       `<p>${esc(t(C.about.now))}</p>` +
-      `<h3>${lang === "ar" ? "محطات الرحلة" : "Along the way"}</h3><ul class="list">${C.experience.map((e) => row(t(e.role), t(e.org), e.date ? `<span class="yr" dir="ltr">${esc(e.date)}</span>` : "")).join("")}</ul>` +
+      `<h3>${lang === "ar" ? "محطات الرحلة" : "Along the way"}</h3><ul class="list">${C.experience.map((e) => row(t(e.role), t(e.org), e.date ? `<span class="yr" dir="auto">${esc(t(e.date))}</span>` : "")).join("")}</ul>` +
       `<h3>${esc(t(C.about.seekingTitle))}</h3><p>${esc(t(C.about.seeking).trim())}</p>`;
   },
   gateway(pl, focus) {
