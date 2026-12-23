@@ -614,3 +614,6 @@ html[data-theme="dark"] .sec-h.has-tab h2 { border-top-color: #F3EFE3; }
 html[data-theme="dark"] .lb-arch:first-child { background: #2F4738; color: #F3EFE3; border-color: rgba(232,207,148,.25); }
 html[data-theme="dark"] .lb-arch:first-child .lb-yr { color: #E8CF94; }
 html[data-theme="dark"] .lb-arch:first-child p { color: rgba(243,239,227,.85); }
+/* night: outline buttons on the dark contact panel keep light ink (--ivory turns dark at night) */
+html[data-theme="dark"] .btn-line { color: #F3EFE3; border-color: rgba(243,239,227,.4); }
+html[data-theme="dark"] .btn-line:hover { background: rgba(243,239,227,.1); }
