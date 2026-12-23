@@ -15,11 +15,11 @@
   }
   // real screens from the project; click to view large
   function galleryHtml(p) {
-    const g = p.gallery.filter((x) => x.src);
+    const g = p.gallery.filter((x) => x.src && x.src !== p.image);
     return `<div class="gal${g.length === 1 ? " one" : ""}">${g.map((x, i) => `<figure><button class="gal-open" data-i="${i}" aria-label="${esc(t(x.cap) || t(p.title))}"><img src="${esc(x.src)}" alt="${esc(t(x.cap) || "")}" loading="lazy"></button>${t(x.cap) ? `<figcaption>${esc(t(x.cap))}</figcaption>` : ""}</figure>`).join("")}</div>`;
   }
   function lightbox(i) {
-    const g = p.gallery.filter((x) => x.src); let k = i;
+    const g = p.gallery.filter((x) => x.src && x.src !== p.image); let k = i;
     const box = document.createElement("div"); box.className = "lb"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
     const paint = () => { box.innerHTML = `<button class="lb-x" aria-label="${A.lang === "ar" ? "إغلاق" : "Close"}">✕</button>
       ${g.length > 1 ? `<button class="lb-nav lb-prev" aria-label="Previous">‹</button><button class="lb-nav lb-next" aria-label="Next">›</button>` : ""}
@@ -31,50 +31,63 @@
     addEventListener("keydown", key); paint(); document.body.appendChild(box); box.querySelector(".lb-x").focus();
   }
   document.addEventListener("click", (e) => { const b = e.target.closest(".gal-open"); if (b) lightbox(+b.dataset.i); });
+  /* the case study starts with what came out of it and the real screens; the story follows in three short columns */
   function render() {
-    const u = C.ui; const next = list[(idx + 1) % list.length];
+    const u = C.ui; const next = list[(idx + 1) % list.length]; const ar = A.lang === "ar";
     document.title = `${t(p.title)} — ${t(C.person.name)}`;
     const md = document.querySelector('meta[name="description"]'); if (md && p.summary) md.content = t(p.summary);
     const meta = [
       [u.myRole, t(p.role)],
       [{ ar: "السنة", en: "Year" }, p.year || "—"],
       [{ ar: "المجال", en: "Category" }, t(C.categories[p.cat])],
-      p.award ? [{ ar: "الإنجاز", en: "Recognition" }, t(p.award)] : p.status ? [{ ar: "الحالة", en: "Status" }, t(p.status)] : null
+      p.status && !p.award ? [{ ar: "الحالة", en: "Status" }, t(p.status)] : null
     ].filter(Boolean);
-    const secs = [
-      ["overview", u.overview, `<p>${esc(t(p.summary))}</p>${p.context ? `<p style="margin-top:12px;color:var(--muted)">${esc(t(p.context))}</p>` : ""}`],
-      ["challenge", u.challenge, `<p>${esc(t(p.challenge))}</p>`],
-      ["role", u.myRole, `<p>${esc(t(p.role))}</p>`],
-      ["approach", u.approach, `<ol class="steps">${t(p.approach).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`],
-      ["solution", u.solution, `<p>${esc(t(p.solution))}</p>`],
-      ...(p.gallery && p.gallery.some((g) => g.src) ? [["gallery", u.gallery || { ar: "لقطات من المشروع", en: "Screens & visuals" }, galleryHtml(p)]] : []),
-      ["outcome", u.outcome, `<ul class="outs">${t(p.outcome).map((x) => `<li>${ic("star")}<span>${esc(x)}</span></li>`).join("")}</ul>` +
-        ""],
-      ...(p.links && p.links.some((l) => l.url) ? [["links", u.links, linksHtml(p)]] : []),
-      ["tools", u.tools, `<p class="tags">${p.tools.map((x) => `<span>${esc(x)}</span>`).join("")}</p>`]
-    ];
+    const hasGal = p.gallery && p.gallery.some((g) => g.src && g.src !== p.image), hasLinks = p.links && p.links.some((l) => l.url);
+    const steps = t(p.approach) || [];
     document.getElementById("cs").innerHTML = `
+      <div class="cs-bar"><div class="wrap">
+        <a class="cs-back" href="index.html#projects">${ic("arrow")}<span>${t(u.back)}</span></a>
+        <span class="cs-bar-t" aria-hidden="true">${esc(t(p.title))}</span>
+        <a class="cs-next" href="project.html?p=${next.slug}"><span>${t(u.next)}: <b>${esc(t(next.title))}</b></span>${ic("arrow", "dir")}</a>
+      </div></div>
       <section class="cs-hero"><div class="wrap">
-        <p class="crumbs rv"><a class="back" href="index.html#projects">${ic("arrow")} ${t(u.back)}</a><span>·</span><a href="world.html#projects">${ic("map")} ${t(u.worldTitle)}</a></p>
         <div class="cs-top">
-          <div>
-            <p class="eyebrow rv">${ic("sparkle", "gold")}<span>${esc(t(C.categories[p.cat]))}</span></p>
-            <h1 class="rv">${esc(t(p.title))}</h1>
-            <p class="cs-kick rv">${esc(t(p.kicker))}</p>
-            <p class="tags rv" style="margin-top:16px">${p.tags.map((x) => `<span>${esc(x)}</span>`).join("")}</p>
+          <div class="cs-head">
+            <p class="eyebrow">${ic("sparkle", "gold")}<span>${esc(t(C.categories[p.cat]))}${p.year ? ` · ${p.year}` : ""}</span></p>
+            <h1>${esc(t(p.title))}</h1>
+            <p class="cs-kick">${esc(t(p.kicker))}</p>
+            ${p.award ? `<p class="cs-award">${ic("medal")}<span>${esc(t(p.award))}</span></p>` : ""}
           </div>
-          <div class="cs-art rv">${A.visual(p, 1.1)}</div>
+          <div class="cs-art">${A.visual(p, 1.1)}</div>
         </div>
-        <dl class="cs-meta rv">${meta.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       </div></section>
-      <div class="wrap"><div class="cs-body">
-        <nav class="toc" aria-label="Sections">${secs.map(([id, l]) => `<a href="#${id}">${t(l)}</a>`).join("")}</nav>
-        <div>${secs.map(([id, l, html], i) => `<section class="cs-sec rv" id="${id}"><h2><small>${String(i + 1).padStart(2, "0")}</small>${t(l)}</h2>${html}</section>`).join("")}</div>
-      </div>
-      <nav class="cs-nav">
-        <a class="btn btn-ghost lg" href="index.html#projects">${t(u.back)}</a>
-        <a class="btn btn-solid lg" href="project.html?p=${next.slug}">${t(u.next)}: ${esc(t(next.title))} ${ic("arrow", "dir")}</a>
-      </nav></div>`;
+      <div class="wrap cs-main">
+        <section class="cs-result" id="outcome" aria-labelledby="h-out">
+          <h2 id="h-out">${t(u.outcome)}</h2>
+          <ul class="res">${(t(p.outcome) || []).map((x, i) => `<li class="rv" style="--d:${i * 70}ms">${ic("star")}<span>${esc(x)}</span></li>`).join("")}</ul>
+        </section>
+        ${hasGal ? `<section class="cs-gal" id="gallery" aria-labelledby="h-gal"><h2 id="h-gal">${t(u.gallery || { ar: "لقطات من المشروع", en: "Screens & visuals" })}</h2>${galleryHtml(p)}</section>` : ""}
+        <section class="cs-story" id="story" aria-label="${ar ? "القصة" : "The story"}">
+          <div class="st rv"><h3>${t(u.challenge)}</h3><p>${esc(t(p.challenge))}</p></div>
+          <div class="st rv"><h3>${ar ? "ما فعلته" : "What I did"}</h3><ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+          <div class="st rv"><h3>${t(u.solution)}</h3><p>${esc(t(p.solution))}</p></div>
+        </section>
+        <section class="cs-about rv" aria-labelledby="h-ov">
+          <div><h2 id="h-ov">${t(u.overview)}</h2><p>${esc(t(p.summary))}</p>${p.context ? `<p class="cs-ctx">${esc(t(p.context))}</p>` : ""}</div>
+          <dl class="cs-meta">${meta.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        </section>
+        ${hasLinks ? `<section class="cs-sec rv" id="links"><h2>${t(u.links)}</h2>${linksHtml(p)}</section>` : ""}
+        <section class="cs-sec rv" id="tools"><h2>${t(u.tools)}</h2><p class="tags">${p.tools.map((x) => `<span>${esc(x)}</span>`).join("")}</p></section>
+        <nav class="cs-nav">
+          <a class="btn btn-ghost lg" href="index.html#projects">${t(u.back)}</a>
+          <a class="btn btn-solid lg" href="project.html?p=${next.slug}">${t(u.next)}: ${esc(t(next.title))} ${ic("arrow", "dir")}</a>
+        </nav>
+      </div>`;
+    // arriving from the summary sheet: the cover is the same element, carried over by the view transition
+    if (sessionStorage.getItem("rz-from-sheet") === p.slug) { sessionStorage.removeItem("rz-from-sheet"); document.querySelector(".cs-art").style.viewTransitionName = "pcover"; }
+    // the back bar shows the title once the big one has scrolled away
+    const bar = document.querySelector(".cs-bar"), h1 = document.querySelector(".cs-head h1");
+    if (bar && h1 && "IntersectionObserver" in window) new IntersectionObserver(([e]) => bar.classList.toggle("past", !e.isIntersecting), { rootMargin: "-70px 0px 0px 0px" }).observe(h1);
   }
   A.boot(render);
 })();

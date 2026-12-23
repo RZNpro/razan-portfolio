@@ -84,3 +84,194 @@ html[data-theme="dark"] .qs-btn { background: #E9DFC6; color: #1C2A21; }
 .qs-btn .ic path { d: path("M9 4l8 8-8 8"); }
 html[data-theme="dark"] .qs-btn { color: #F3EFE3; }
 .qs-btn.prev { inset-inline-start: -40px; } .qs-btn.next { inset-inline-end: -40px; }
+
+
+/* =========================================================
+   HERO — the painting fills the first screen (2026-12)
+   The island lives on the right of the art, so the text sits over the open sky on the left, in both languages.
+   ========================================================= */
+#hero { position: relative; padding: 0; isolation: isolate; }
+html[data-look] #hero::before { display: none; }
+.hero-stage { position: absolute; inset: 0 0 auto 0; height: clamp(600px, calc(100svh - var(--hdr)), 900px); overflow: hidden; z-index: -1; }
+.hero-stage #hero-art { position: absolute; inset: 0; }
+.hero-stage .hs-lab { font-size: 30px; transition: opacity .26s ease-out, transform .26s ease-out, color .26s; }
+/* a soft veil behind the text, and the painting melts into the page at its foot */
+.hero-veil { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, var(--ivory) 0, color-mix(in srgb, var(--ivory) 0%, transparent) 16%); }
+/* wide screens: the painting takes the right two thirds and melts into the page on its left edge (no frame) */
+/* the text on the reading side (right in Arabic, left in English), the painting on the other, at every width;
+   the painting melts into the page on the edge that faces the text (no frame) */
+.hero-stage { inset-inline-start: auto; inset-inline-end: 0; width: 66%; }
+html[dir="rtl"] .hero-stage { -webkit-mask: linear-gradient(to left, transparent 0, #000 24%); mask: linear-gradient(to left, transparent 0, #000 24%); }
+html[dir="ltr"] .hero-stage { -webkit-mask: linear-gradient(to right, transparent 0, #000 24%); mask: linear-gradient(to right, transparent 0, #000 24%); }
+html[dir="rtl"] #hero { background: radial-gradient(ellipse 60% 70% at 88% 40%, color-mix(in srgb, var(--sky3) 70%, transparent), transparent 70%); }
+html[dir="ltr"] #hero { background: radial-gradient(ellipse 60% 70% at 12% 40%, color-mix(in srgb, var(--sky3) 70%, transparent), transparent 70%); }
+html[data-theme="dark"] #hero { background: none; }
+.hero-in { position: relative; display: flex; align-items: center; min-height: clamp(600px, calc(100svh - var(--hdr)), 900px); max-width: 1320px; margin: 0 auto; padding: 0 28px; grid-template-columns: none; }
+.hero-txt { width: min(520px, 38%); margin-inline: 0 auto; padding: 40px 0 70px; }
+.hero-txt .sm-name { margin-top: 0 !important; }
+.hero-txt .intro { color: var(--ink); max-width: 30em; }
+
+/* the four roles: calm buttons; the picked one turns forest */
+.hr-roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 6px; }
+.hr-role { display: inline-flex; align-items: center; gap: 7px; padding: .62em 1.05em; border-radius: 999px; cursor: pointer;
+  font: 700 .92rem/1 var(--f-body); color: var(--forest-d); background: rgba(250,247,240,.82); border: 1px solid rgba(64,93,75,.22);
+  box-shadow: 0 6px 16px -12px rgba(40,55,40,.5); -webkit-tap-highlight-color: transparent;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .12s ease; }
+.hr-role .ic { width: 1.05em; height: 1.05em; color: var(--walnut); transition: color .2s; }
+.hr-role:hover { background: #fff; border-color: rgba(64,93,75,.4); }
+.hr-role:active { transform: scale(.97); }
+.hr-role:focus-visible { outline: 2.5px solid var(--forest); outline-offset: 2px; }
+.hr-role[aria-pressed="true"] { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.hr-role[aria-pressed="true"] .ic { color: var(--gold); }
+.hr-hint { margin: 4px 0 0; font-size: .86rem; color: var(--muted); transition: opacity .2s; }
+.hero-txt:has(.hr-role[aria-pressed="true"]) .hr-hint { opacity: 0; }
+.hero-txt .cta { margin-top: 26px; }
+
+/* a picked role lights its building: its star swells, the others step back */
+.hotspots.has-lit .hs:not(.lit) .hs-lab, .hotspots.has-lit .hs:not(.lit) .hs-ring { opacity: .4; }
+.hotspots .hs-ring { transition: opacity .26s ease-out, scale .26s ease-out; }
+.hotspots .hs.lit .hs-ring { scale: 1.7; box-shadow: 0 0 22px 10px rgba(255,230,160,.95); }
+.hotspots .hs.lit .hs-lab { color: #FBE3A6; transform: translateY(-6px) scale(1.08); }
+
+/* the proof card rises from the corner of the painting, away from the text */
+.role-pop { position: absolute; inset-inline-end: 32px; bottom: 72px; width: 340px; z-index: 3; display: flex; flex-direction: column;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(30,45,35,.6);
+  opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .16s ease-in, transform .16s ease-in, visibility 0s linear .16s; }
+.role-pop.open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease-out, transform .22s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+.role-pop .rp-art { display: block; height: 150px; overflow: hidden; }
+.role-pop .rp-art > * { height: 100% !important; min-height: 0 !important; }
+.role-pop .rp-body { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+.role-pop small { font-size: .78rem; font-weight: 700; color: var(--walnut); }
+.role-pop h3 { margin: 0; font-size: 1.3rem; }
+.role-pop h3 a { color: var(--forest-d); text-decoration: none; }
+.role-pop p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.role-pop .rp-award { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; color: var(--burgundy); font-weight: 700; font-size: .82rem; }
+.role-pop .rp-go { align-self: flex-start; margin-top: 8px; display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: var(--forest-d); text-decoration: none; transition: gap .2s; }
+.role-pop .rp-go:hover { gap: 10px; }
+.rp-x { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(250,247,240,.92); color: var(--forest-d); box-shadow: 0 4px 12px -6px rgba(0,0,0,.4); transition: transform .12s, background .2s; }
+.rp-x:hover { background: #fff; } .rp-x:active { transform: scale(.92); }
+.rp-x:focus-visible, .role-pop a:focus-visible { outline: 2.5px solid var(--forest); outline-offset: 2px; }
+html[data-theme="dark"] .hr-role { background: rgba(36,54,42,.82); border-color: rgba(243,239,227,.16); }
+html[data-theme="dark"] .hr-role[aria-pressed="true"] { color: #1C2A21; }
+html[data-theme="dark"] .rp-x { background: rgba(36,54,42,.92); }
+
+/* the text layer spans the painting: let clicks through to the card and the map, except on the text itself */
+.hero-in { pointer-events: none; }
+.hero-txt { pointer-events: auto; }
+#hero .quick { margin-top: 0; padding-bottom: 10px; }
+
+/* phones and small tablets: still side by side — the text on the reading side, the painting beside it */
+@media (max-width: 900px) {
+  /* the painting runs the full width behind the text and slides sideways under a finger;
+     a light wash on the reading side keeps the words legible while the island shows through */
+  .hero-stage { width: 100%; height: min(86svh, 720px); min-height: 0; max-height: none; -webkit-mask: none !important; mask: none !important; }
+  .hero-stage.dragging, .hero-stage #hero-art.dragging { cursor: grabbing; }
+  html[dir="rtl"] .hero-veil { background: linear-gradient(to left, color-mix(in srgb, var(--ivory) 72%, transparent) 0, color-mix(in srgb, var(--ivory) 45%, transparent) 46%, transparent 68%), linear-gradient(to top, var(--ivory) 0, transparent 14%); }
+  html[dir="ltr"] .hero-veil { background: linear-gradient(to right, color-mix(in srgb, var(--ivory) 72%, transparent) 0, color-mix(in srgb, var(--ivory) 45%, transparent) 46%, transparent 68%), linear-gradient(to top, var(--ivory) 0, transparent 14%); }
+  .hero-txt { text-shadow: 0 0 12px var(--ivory), 0 0 3px var(--ivory); }
+  .hero-txt .btn, .hr-role { text-shadow: none; }
+  .hr-role { background: color-mix(in srgb, var(--paper) 58%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .hero-txt .cta .btn:not(.btn-solid) { background: color-mix(in srgb, var(--paper) 58%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .hero-stage .hs-lab { font-size: 44px; }
+  /* names would run into the text as the map slides: only the building the card below shows keeps its name */
+  .hero-stage .hs:not(.lit) .hs-lab { opacity: 0; }
+  .hero-in { min-height: min(86svh, 720px); padding: 0 14px; }
+  .hero-txt { width: 58%; padding: 20px 0 24px; }
+  .hero-txt .sm-name { font-size: clamp(2rem, 9.5vw, 3rem) !important; padding-bottom: 12px; }
+  .hero-txt .sm-quote { font-size: 1.15rem; padding-inline-start: 10px; margin: 8px 0; }
+  .hero-txt .intro { font-size: .9rem; margin-top: 8px; }
+  .hr-roles { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 14px; }
+  .hr-role { font-size: .8rem; padding: .55em .85em; }
+  .hr-hint { font-size: .76rem; }
+  .hero-txt .cta { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 16px; }
+  .hero-txt .cta .btn { font-size: .88rem; padding: .7em 1.1em; }
+  /* the role card opens full width under the hero row */
+  .role-pop { position: relative; inset: auto; width: auto; flex-direction: row; margin: 0 16px 12px; display: none; }
+  .role-pop.open { display: flex; animation: rpIn .22s cubic-bezier(.2,.8,.2,1); }
+  .role-pop .rp-art { width: 110px; height: auto; flex: none; }
+  .role-pop .rp-body { padding-block: 12px; padding-inline: 14px 44px; }
+  .role-pop p, .role-pop .rp-award { display: none; }
+  .role-pop h3 { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-pop, .role-pop.open { transition: opacity .01s, visibility 0s; transform: none; }
+  .hotspots .hs-ring, .hero-stage .hs-lab { transition: none; }
+}
+/* in the hero each building is a link to its section: the label says the place and what it holds */
+.hero-stage a.hs { text-decoration: none; cursor: pointer; }
+.hero-stage a.hs:hover .hs-lab, .hero-stage a.hs:focus-visible .hs-lab { color: #FBE3A6; transform: translateY(-4px) scale(1.06); }
+.hero-stage a.hs:focus-visible { outline: none; }
+.hero-stage a.hs:focus-visible .hs-lab { text-decoration: underline; text-underline-offset: 6px; }
+@media (min-width: 901px) { .hero-txt .sm-name { font-size: clamp(3.2rem, 5.4vw, 5.6rem) !important; } }
+/* the lit building: a warm halo blooms behind it */
+.hotspots .hs::before { content: ""; position: absolute; left: 50%; top: 100%; width: 260px; height: 200px; margin: -70px 0 0 -130px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,232,170,.75), rgba(255,220,150,.35) 55%, transparent); mix-blend-mode: screen; opacity: 0; scale: .6; transition: opacity .26s ease-out, scale .26s ease-out; }
+.hotspots .hs.lit::before { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: reduce) { .hotspots .hs::before { transition: none; } }
+@keyframes rpIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .role-pop.open { animation: none; } }
+
+/* =========================================================
+   PLACE CARDS (2026-12): a building tapped on the island shows what it holds before you go there.
+   Wide screens: the card in the painting's corner (the strip under the hero is gone).
+   Phones: one fixed card under the island, with previous / next.
+   ========================================================= */
+.hero-hint { position: absolute; inset-inline-start: 30%; bottom: 84px; z-index: 2; margin: 0; display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 999px;
+  background: rgba(250,247,240,.9); color: var(--forest-d); font: 600 .86rem var(--f-body); box-shadow: 0 8px 20px -12px rgba(30,45,35,.55); pointer-events: none; transition: opacity .2s; }
+.hero-hint .ic { color: var(--walnut); }
+.hero-stage:has(.role-pop.open) .hero-hint { opacity: 0; }
+html[data-theme="dark"] .hero-hint { background: rgba(36,54,42,.9); }
+.hero-stage button.hs { min-width: 44px; min-height: 44px; }
+.hero-stage button.hs:focus-visible .hs-lab { text-decoration: underline; text-underline-offset: 6px; }
+
+/* the place card (shared look: arch picture, place, section, question, a clear "go" button) */
+.plc-arch { flex: none; width: 96px; height: 124px; border-radius: 999px 999px 16px 16px; overflow: hidden; position: relative; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px rgba(201,164,92,.7); }
+.plc-arch .paint { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plc-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.plc-txt small { font: 700 .8rem var(--f-body); color: var(--walnut); }
+.plc-txt h3 { margin: 0; font: 700 1.45rem/1.2 var(--f-head); color: var(--forest-d); }
+html[lang="ar"] .plc-txt h3 { font-family: var(--f-body); font-size: 1.3rem; }
+.plc-txt p { margin: 0; color: var(--muted); font-size: .95rem; }
+.plc-go { align-self: flex-start; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: .55em 1.05em; border-radius: 999px; text-decoration: none;
+  background: var(--forest); color: var(--ivory); font: 700 .9rem var(--f-body); transition: gap .2s, transform .12s, background .2s; }
+.plc-go:hover { gap: 12px; } .plc-go:active { transform: scale(.97); }
+.plc-go:focus-visible { outline: 2.5px solid var(--forest); outline-offset: 3px; }
+html[data-theme="dark"] .plc-go { color: #1C2A21; }
+.role-pop.is-place { flex-direction: row; align-items: center; gap: 18px; padding: 20px 22px; width: 400px; }
+html[dir="rtl"] .role-pop.is-place { padding-left: 50px; } html[dir="ltr"] .role-pop.is-place { padding-right: 50px; }
+
+/* wide screens: no strip under the hero (the menu and "View my work" already lead everywhere) */
+@media (min-width: 901px) { #hero .quick { display: none; } }
+
+/* phones: island, then the place card, then the name and roles */
+@media (max-width: 900px) {
+  .hero-hint { display: none; }
+  #hero .quick { margin: 0; padding: 0 16px 8px; position: relative; z-index: 2; }
+  .place-card { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 18px 40px -24px rgba(30,45,35,.55); padding: 16px 16px 10px; touch-action: pan-y; }
+  .plc-body { display: flex; align-items: center; gap: 16px; }
+  .plc-body.in { animation: pcIn .24s cubic-bezier(.2,.8,.2,1); }
+  .plc-arch { width: 84px; height: 108px; }
+  .plc-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .plc-nav button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--forest-d); cursor: pointer; transition: background .2s, transform .12s; }
+  .plc-nav button:hover { background: rgba(64,93,75,.08); } .plc-nav button:active { transform: scale(.92); }
+  .plc-nav button:focus-visible { outline: 2.5px solid var(--forest); outline-offset: 1px; }
+  .plc-nav .ic { width: 22px; height: 22px; }
+  html[dir="rtl"] .plc-next .ic, html[dir="ltr"] .plc-prev .ic { transform: scaleX(-1); }
+  .plc-count { font: 600 .85rem var(--f-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .role-pop.is-place { display: none !important; }
+}
+@keyframes pcIn { from { opacity: 0; transform: translateX(calc(var(--pc-dir, 1) * 10px)); } }
+@media (prefers-reduced-motion: reduce) { .plc-body.in { animation: none; } .hero-hint { transition: none; } }
+
+/* phones, light mode: the bright painting washed out the words. A firmer wash behind the text column only,
+   a crisp halo instead of a soft glow, and a touch more weight (dark mode already reads well and keeps its own) */
+@media (max-width: 900px) {
+  html:not([data-theme="dark"])[dir="rtl"] .hero-veil { background: linear-gradient(to left, color-mix(in srgb, var(--ivory) 93%, transparent) 0, color-mix(in srgb, var(--ivory) 86%, transparent) 50%, color-mix(in srgb, var(--ivory) 30%, transparent) 64%, transparent 76%), linear-gradient(to top, var(--ivory) 0, transparent 14%); }
+  html:not([data-theme="dark"])[dir="ltr"] .hero-veil { background: linear-gradient(to right, color-mix(in srgb, var(--ivory) 93%, transparent) 0, color-mix(in srgb, var(--ivory) 86%, transparent) 50%, color-mix(in srgb, var(--ivory) 30%, transparent) 64%, transparent 76%), linear-gradient(to top, var(--ivory) 0, transparent 14%); }
+  html:not([data-theme="dark"]) .hero-txt { text-shadow: 0 0 1px var(--ivory), 0 0 2px var(--ivory), 0 0 6px var(--ivory); }
+  html:not([data-theme="dark"]) .hero-txt .intro { color: #1E2722; font-weight: 500; }
+  html:not([data-theme="dark"]) .hr-hint { color: #3A4239; }
+  html:not([data-theme="dark"]) .hr-role { background: color-mix(in srgb, var(--paper) 82%, transparent); color: #1E2722; }
+}

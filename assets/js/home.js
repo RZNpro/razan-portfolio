@@ -4,27 +4,34 @@
   let filter = "all";
   const t = (o) => A.t(o), ic = A.icon, esc = A.esc;
   const bySlug = (s) => C.projects.find((p) => p.slug === s);
-  const head = (eyebrow, title, sub, id) => `<header class="sec-h rv"><p class="eyebrow">${ic("sparkle", "gold")}<span>${eyebrow}</span></p><h2 id="${id}-t">${title}</h2>${sub ? `<p class="sec-sub">${sub}</p>` : ""}</header>`;
+  // every section opens with a small window onto its building on the island, and the building's name
+  const head = (eyebrow, title, sub, id) => { const z = C.zones.find((x) => x.id === id);
+    // the window is a <span> (a <div> would break out of the <p>); the place name only when it adds something
+    const win = z && window.RWArt ? RWArt.paint(z.pos, .34).replace(/^<div/, "<span").replace(/<\/div>$/, "</span>") : "";
+    const label = z && t(z.place) !== eyebrow ? `${esc(t(z.place))} · ${eyebrow}` : eyebrow;
+    const mark = win ? `<span class="sh-win" aria-hidden="true">${win}</span><span>${label}</span>` : `${ic("sparkle", "gold")}<span>${eyebrow}</span>`;
+    return `<header class="sec-h rv"><p class="eyebrow">${mark}</p><h2 id="${id}-t">${title}</h2>${sub ? `<p class="sec-sub">${sub}</p>` : ""}</header>`; };
 
   function hero() {
     const p = C.person, u = C.ui;
-    document.getElementById("hero").innerHTML = `
+    // The painting fills the first screen; the text sits over its open sky on the left (the island lives on the right of the art).
+    const hero = document.getElementById("hero");
+    hero.innerHTML = `
+      <div class="hero-stage">
+        <div id="hero-art" role="img" aria-label="${esc(t(u.worldTitle))}"></div>
+        <div class="hero-veil" aria-hidden="true"></div>
+        <p class="hero-hint" aria-hidden="true">${ic("map")}<span>${esc(t(u.placeHint))}</span></p>
+        <div class="role-pop" id="role-pop" aria-live="polite"></div>
+      </div>
       <div class="hero-in">
         <div class="hero-txt">
-          <p class="kick rv"><span></span>${esc(t(p.name))}<span></span></p>
-          <h1 class="rv">${t(p.headline)}</h1>
-          <p class="role rv">${esc(t(p.title))}</p>
-          <p class="focus rv">${t(p.focus).map((f) => `<span>${esc(f)}</span>`).join("")}</p>
+          <h1 class="rv">${esc(t(p.name))}</h1>
           <p class="intro rv">${esc(t(p.intro))}</p>
           <div class="cta rv">
-            <a class="btn btn-solid lg" href="world.html">${ic("sparkle")}<span>${t(u.explore)}</span>${ic("arrow", "dir")}</a>
-            <a class="btn btn-ghost lg" href="#projects"><span>${t(u.viewWork)}</span></a>
+            <a class="btn btn-solid lg" href="#projects"><span>${t(u.viewWork)}</span>${ic("arrow", "dir")}</a>
+            <a class="btn btn-ghost lg" href="world.html">${ic("map")}<span>${t(u.explore)}</span></a>
           </div>
         </div>
-        <a class="hero-world art-wrap rv" href="world.html" aria-label="${esc(t(u.explore))}">
-          <div id="hero-art" role="img" aria-label="${esc(t(u.worldTitle))}"></div>
-          <span class="hw-cap">${ic("map")}${t(u.worldHint).split(".")[0]}</span>
-        </a>
       </div>
       <div class="quick">
         ${[["about", [718, 385], u.aboutT], ["projects", [905, 255], u.sel], ["achievements", [1308, 175], u.achT], ["library", [1432, 335], u.libT]].map(([id, em, title], i) => `
@@ -33,7 +40,13 @@
             <span class="qtxt"><b>${t(title)}</b><em>${ic("arrow", "dir")}</em></span>
           </a>`).join("")}
       </div>`;
-    window.RWArt.mount(document.getElementById("hero-art"), { fit: "cover", labels: true });
+    const wide = () => innerWidth > 900;
+    A.heroArt = window.RWArt.mount(document.getElementById("hero-art"), {
+      fit: "cover", labels: true, pointer: hero, onPick: (id, el) => A.pickPlace && A.pickPlace(id, el),
+      // the buildings sit away from the soft edge that faces the text
+      anchor: (w, h) => { const rtl = A.lang === "ar"; return wide() ? { x: 1090, y: 400, fx: rtl ? 0.44 : 0.56, fy: 0.5 } : { x: 900, y: 360, fx: rtl ? 0.3 : 0.7, fy: 0.42 }; },
+      panX: () => !wide(),
+    });
   }
 
   function about() {
@@ -108,20 +121,36 @@
     }).catch(() => { wordsRows = []; paint([]); });
   }
 
-  function projCard(p, big) {
-    const u = C.ui; const href = `project.html?p=${p.slug}`;
-    const award = p.award ? `<span class="award">${ic("medal")}${esc(t(p.award))}</span>` : p.status ? `<span class="status">${esc(t(p.status))}</span>` : "";
-    return `<article class="pcard ${big ? "big" : ""} rv">
-      <a class="p-art" href="${href}" tabindex="-1" aria-hidden="true">${A.visual(p, big ? 1 : 0.9)}</a>
-      <div class="p-body">
-        <p class="p-meta">${esc(t(C.categories[p.cat]))}${p.year ? ` · ${p.year}` : ""}</p>
-        <h3><a href="${href}">${esc(t(p.title))}</a></h3>
-        <p class="p-kick">${esc(t(p.kicker))}</p>
-        ${big ? `<p class="p-sum">${esc(t(p.summary))}</p><p class="p-role">${ic("compass")}<span>${esc(t(p.role))}</span></p>` : ""}
-        <p class="tags">${p.tags.slice(0, big ? 4 : 3).map((x) => `<span>${esc(x)}</span>`).join("")}</p>
-        <div class="p-foot">${award}<a class="more" href="${href}" tabindex="-1" aria-hidden="true">${t(u.caseStudy)} ${ic("arrow", "dir")}</a></div>
-      </div>
-    </article>`;
+  /* ---------- projects ----------
+     Selected work: three arched doors (the shape of the place cards). All work: a grid with real covers.
+     Every card is a link to its case study; a plain click opens a summary sheet first (result first),
+     whose button walks into the full page. Ctrl/Cmd-click, middle-click and no-JS still open the page. */
+  const href = (p) => `project.html?p=${p.slug}`;
+  const badge = (p) => p.image && p.logo ? `<span class="p-badge" style="--lbg:${esc(p.logoBg || "#F3EFE3")}"><img src="${esc(p.logo)}" alt=""></span>` : "";
+  const prize = (p) => p.award ? `<span class="award">${ic("medal")}${esc(t(p.award))}</span>` : p.status ? `<span class="status">${esc(t(p.status))}</span>` : "";
+
+  function door(p, i) {
+    return `<a class="door rv" href="${href(p)}" data-slug="${p.slug}" style="--d:${i * 90}ms" aria-haspopup="dialog">
+      <span class="door-arch">${A.visual(p, 1)}${badge(p)}<span class="door-light" aria-hidden="true"></span></span>
+      <span class="door-txt">
+        <small>${esc(t(C.categories[p.cat]))}${p.year ? ` · ${p.year}` : ""}</small>
+        <b>${esc(t(p.title))}</b>
+        <em>${esc(t(p.kicker))}</em>
+        ${prize(p)}
+      </span>
+    </a>`;
+  }
+  function projCard(p) {
+    return `<a class="pcard rv" href="${href(p)}" data-slug="${p.slug}" aria-haspopup="dialog">
+      <span class="p-art">${A.visual(p, 0.9)}${badge(p)}</span>
+      <span class="p-body">
+        <span class="p-meta">${esc(t(C.categories[p.cat]))}${p.year ? ` · ${p.year}` : ""}</span>
+        <b class="p-title">${esc(t(p.title))}</b>
+        <span class="p-kick">${esc(t(p.kicker))}</span>
+        <span class="tags">${p.tags.slice(0, 3).map((x) => `<span>${esc(x)}</span>`).join("")}</span>
+        <span class="p-foot">${prize(p)}<span class="more">${ar() ? "ملخص" : "Summary"} ${ic("arrow", "dir")}</span></span>
+      </span>
+    </a>`;
   }
 
   function projects() {
@@ -131,25 +160,127 @@
     const shown = C.projects.filter((p) => filter === "all" || p.cat === filter);
     document.getElementById("projects").innerHTML = `<div class="wrap">
       ${head(t(u.nav.projects), t(u.sel), t(u.selSub), "projects")}
-      <div class="feat">${feat.map((p) => projCard(p, true)).join("")}</div>
+      <div class="doors">${feat.map(door).join("")}</div>
       <div class="all-h rv"><h3>${t(u.allProjects)}</h3>
         <div class="filters" role="tablist">${Object.keys(C.categories).filter((k) => count(k)).map((k) => `<button role="tab" aria-selected="${k === filter}" data-f="${k}">${esc(t(C.categories[k]))}<span class="n">${count(k)}</span></button>`).join("")}</div>
       </div>
-      <div class="pgrid">${shown.map((p) => projCard(p, false)).join("")}</div>
+      <div class="pgrid">${shown.map(projCard).join("")}</div>
     </div>`;
-    document.querySelectorAll(".filters button").forEach((b) => b.onclick = () => { filter = b.dataset.f; projects(); A.reveal(); });
+    document.querySelectorAll(".filters button").forEach((b) => b.onclick = () => {
+      filter = b.dataset.f;
+      const grid = document.querySelector(".pgrid"); const list = C.projects.filter((p) => filter === "all" || p.cat === filter);
+      document.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      // only the cards change (no flash of the whole section)
+      const swap = () => { grid.innerHTML = list.map(projCard).join(""); grid.querySelectorAll(".rv").forEach((x) => x.classList.add("in")); };
+      if (document.startViewTransition && !reduce()) document.startViewTransition(swap); else swap();
+    });
   }
 
-  function experience() {
-    const u = C.ui;
-    document.getElementById("experience").innerHTML = `<div class="wrap">
-      ${head(t(u.nav.experience), t(u.expT), "", "experience")}
-      <ol class="tl">${C.experience.map((e) => `<li class="rv">
-        <span class="tl-dot"></span>
-        <div class="tl-card"><p class="tl-date">${esc(t(e.date))}</p><h3>${esc(t(e.role))}</h3><p class="tl-org">${esc(t(e.org))}</p>
-        <ul>${t(e.points).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></li>`).join("")}</ol>
+  /* the summary sheet: one <dialog>, filled per project */
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ar = () => A.lang === "ar";
+  function sheetHTML(p) {
+    const u = C.ui; const out = t(p.outcome) || [];
+    return `<div class="ps-in">
+      <button type="button" class="ps-x" aria-label="${ar() ? "إغلاق" : "Close"}">${ic("close")}</button>
+      <div class="ps-art">${A.visual(p, 1)}</div>
+      <div class="ps-body">
+        <p class="ps-meta">${esc(t(C.categories[p.cat]))}${p.year ? ` · ${p.year}` : ""}</p>
+        <h2 id="ps-title">${esc(t(p.title))}</h2>
+        <p class="ps-kick">${esc(t(p.kicker))}</p>
+        ${p.award ? `<p class="ps-award">${ic("medal")}<span>${esc(t(p.award))}</span></p>` : ""}
+        <h3>${t(u.outcome)}</h3>
+        <ul class="ps-out">${out.slice(0, 3).map((x) => `<li>${ic("star")}<span>${esc(x)}</span></li>`).join("")}</ul>
+        <p class="ps-role">${ic("compass")}<span><b>${t(u.myRole)}:</b> ${esc(t(p.role))}</span></p>
+        <div class="ps-go">
+          <a class="btn btn-solid" href="${href(p)}">${ar() ? "ادخل المشروع كاملًا" : "Open the full case study"} ${ic("arrow", "dir")}</a>
+        </div>
+      </div>
     </div>`;
   }
+  let opener = null;
+  function openSheet(p, from) {
+    let dlg = document.getElementById("psheet");
+    if (!dlg) {
+      dlg = document.createElement("dialog"); dlg.id = "psheet"; dlg.className = "psheet"; dlg.setAttribute("aria-labelledby", "ps-title");
+      document.body.appendChild(dlg);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest(".ps-x")) closeSheet(); });
+      dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(); });
+    }
+    opener = from;
+    const art = from.querySelector(".door-arch, .p-art");
+    const show = () => {
+      if (art) art.style.viewTransitionName = "";
+      dlg.innerHTML = sheetHTML(p); dlg.showModal();
+      dlg.querySelector(".ps-art").style.viewTransitionName = "pcover";
+      dlg.querySelector(".ps-go a").focus({ preventScroll: true });
+      // walking into the page: the cover carries over (cross-document view transition, where supported)
+      dlg.querySelector(".ps-go a").addEventListener("click", () => sessionStorage.setItem("rz-from-sheet", p.slug));
+    };
+    if (document.startViewTransition && !reduce() && art) {
+      art.style.viewTransitionName = "pcover";
+      from.classList.add("opening");
+      setTimeout(() => { document.startViewTransition(show).finished.finally(() => from.classList.remove("opening")); }, from.classList.contains("door") ? 260 : 0);
+    } else if (document.startViewTransition && !reduce()) document.startViewTransition(show);   // a proof link: a soft cross-fade
+    else show();
+  }
+  function closeSheet() {
+    const dlg = document.getElementById("psheet"); if (!dlg || !dlg.open) return;
+    const art = opener && opener.querySelector(".door-arch, .p-art");
+    const done = () => { dlg.close(); const c = dlg.querySelector(".ps-art"); if (c) c.style.viewTransitionName = ""; if (art) art.style.viewTransitionName = "pcover"; };
+    const after = () => { if (art) art.style.viewTransitionName = ""; if (opener) opener.focus({ preventScroll: true }); opener = null; };
+    if (document.startViewTransition && !reduce() && art) document.startViewTransition(done).finished.finally(after);
+    else { done(); after(); }
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.door, a.pcard, a.proof[data-slug]"); if (!a || e.defaultPrevented) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new tab / window: let the link work
+    const p = bySlug(a.dataset.slug); if (!p) return;
+    e.preventDefault(); openSheet(p, a);
+  });
+
+  /* the career journey as a river from the first step to now: every station opens on its own (more than one can stay open),
+     "open all" scans everything, and "fold all" appears once two or more are open. Stations that ended in an award glow gold. */
+  function experience() {
+    const u = C.ui;
+    const norm = (x) => String(x || "").replace(/[:：—–\-|·«»"]/g, " ").replace(/\s+/g, " ").trim();
+    const prizeOf = (e) => { const key = norm(t(e.org).split("|")[0]).split(" ").slice(0, 2).join(" ");
+      return key && C.achievements.find((a) => norm(t(a.org)).includes(key)); };
+    const yrs = C.experience.map((e) => String(t(e.date) || "")).join(" ").match(/\d{4}/g) || [];
+    const first = yrs.length ? Math.min(...yrs) : "";
+    document.getElementById("experience").innerHTML = `<div class="wrap">
+      ${head(t(u.nav.experience), t(u.expT), "", "experience")}
+      <div class="jr-bar rv">
+        <p>${C.experience.length} ${ar() ? "محطات" : "stations"} · ${first} – ${ar() ? "الآن" : "now"}</p>
+        <button type="button" class="jr-all" aria-controls="river">${ar() ? "افتح الكل" : "Open all"}</button>
+      </div>
+      <ol class="tl jr" id="river">${C.experience.map((e, i) => { const a = prizeOf(e); return `<li class="rv${a ? " gold" : ""}">
+        <span class="tl-dot">${a ? ic("medal") : ""}</span>
+        <details class="tl-item"${i === 0 ? " open" : ""}>
+          <summary>
+            <span class="tl-date" dir="auto">${esc(t(e.date))}</span>
+            <span class="tl-h"><b>${esc(t(e.role))}</b><span class="tl-org">${esc(t(e.org))}</span></span>
+            ${a ? `<span class="tl-prize">${ic("medal")}${esc(t(a.title))}</span>` : ""}
+            <span class="tl-chev" aria-hidden="true">${ic("arrow")}</span>
+          </summary>
+          <ul class="tl-pts">${t(e.points).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        </details></li>`; }).join("")}</ol>
+    </div>`;
+    syncRiver();
+  }
+  // delegated, so the station list can be re-rendered (language, draft, looks) without losing its controls
+  function syncRiver() {
+    const btn = document.querySelector(".jr-all"); if (!btn) return;
+    const fold = document.querySelectorAll("#river details[open]").length >= 2;
+    btn.textContent = fold ? (ar() ? "طي الكل" : "Fold all") : (ar() ? "افتح الكل" : "Open all"); btn.dataset.fold = fold ? "1" : "";
+  }
+  document.addEventListener("toggle", (e) => { if (e.target.closest && e.target.closest("#river")) syncRiver(); }, true);
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".jr-all"); if (!btn) return;
+    const fold = btn.dataset.fold === "1", river = document.getElementById("river");
+    river.querySelectorAll("details").forEach((d) => { d.open = !fold; }); syncRiver();
+    if (fold) river.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" });
+  });
 
   function achievements() {
     const u = C.ui;
@@ -180,8 +311,27 @@
           <div class="langs">${L.languages.map((l) => `<div><span>${esc(t(l.l))}</span><i class="dots" aria-label="${esc(t(l.v))}">${[1, 2, 3, 4, 5].map((n) => `<b class="${n <= l.n ? "on" : ""}"></b>`).join("")}</i><em>${esc(t(l.v))}</em></div>`).join("")}</div>
         </section>
       </div>
-      <div class="skills">${L.skills.map((s) => `<section class="sk rv"><h3>${esc(t(s.g))}</h3><p class="chips">${t(s.items).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</p></section>`).join("")}</div>
+      ${strengths()}
+      <details class="all-skills">
+        <summary><span>${t(u.allSkills || { ar: "كل المهارات والأدوات", en: "All skills & tools" })}</span>${ic("arrow")}</summary>
+        <div class="skills">${L.skills.map((s) => `<section class="sk"><h3>${esc(t(s.g))}</h3><p class="chips">${t(s.items).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</p></section>`).join("")}</div>
+      </details>
     </div>`;
+  }
+
+  /* strengths with their proof: one floating island per field (a window onto its building), three or so skills each,
+     and every skill opens the project that proves it (the summary sheet first, like a project card) */
+  function strengths() {
+    const S = C.library.strengths || []; if (!S.length) return "";
+    const u = C.ui;
+    return `<div class="isles">${S.map((f, i) => { const z = C.zones.find((x) => x.id === f.art); return `<section class="isle rv" style="--d:${i * 80}ms">
+      <header><span class="isle-art" aria-hidden="true">${z && window.RWArt ? RWArt.paint(z.pos, .55) : ""}</span>
+        <h3>${esc(t(f.g))}</h3><span class="isle-n">${f.items.length} ${ar() ? (f.items.length > 2 ? "أدلة" : "دليلان") : "proofs"}</span></header>
+      <ul>${f.items.map((it) => { const p = it.project && bySlug(it.project);
+        const link = p ? `<a class="proof" href="project.html?p=${p.slug}" data-slug="${p.slug}" aria-haspopup="dialog">${t(u.proof)}: ${esc(t(p.title))} ${ic("arrow", "dir")}</a>`
+          : it.href ? `<a class="proof" href="${esc(it.href)}">${t(u.proof)}: ${esc(t(it.proof) || "")} ${ic("arrow", "dir")}</a>` : "";
+        return `<li><b>${esc(t(it.s))}</b><span>${esc(t(it.note))}</span>${link}</li>`; }).join("")}</ul>
+    </section>`; }).join("")}</div>`;
   }
 
   function contact() {
@@ -202,7 +352,7 @@
     </div></div>`;
   }
 
-  function render() { hero(); about(); projects(); experience(); achievements(); library(); contact(); }
+  function render() { if (!document.startViewTransition) document.documentElement.classList.add("no-vt"); hero(); about(); projects(); experience(); achievements(); library(); contact(); }
   A.boot(render);
 
   // highlight current section in nav

@@ -47,6 +47,44 @@ window.CONTENT = {
     "linkedin": "https://www.linkedin.com/in/razan-a-6a3841389",
     "github": "https://github.com/RZNpro",
     "cv": "cv.html",
+    "heroRoles": [
+      {
+        "label": {
+          "ar": "مديرة منتجات وابتكار",
+          "en": "Product & Innovation Manager"
+        },
+        "icon": "compass",
+        "zone": "projects",
+        "project": "athar-portal"
+      },
+      {
+        "label": {
+          "ar": "محللة أعمال",
+          "en": "Business Analyst"
+        },
+        "icon": "grid",
+        "zone": "projects",
+        "project": "al-hisn"
+      },
+      {
+        "label": {
+          "ar": "مصممة منتجات رقمية",
+          "en": "Digital Product Designer"
+        },
+        "icon": "sparkle",
+        "zone": "projects",
+        "project": "clarity"
+      },
+      {
+        "label": {
+          "ar": "مطوّرة حلول ذكاء اصطناعي",
+          "en": "AI Solutions Developer"
+        },
+        "icon": "gear",
+        "zone": "projects",
+        "project": "docs-chatbot"
+      }
+    ],
     "roles": {
       "ar": "مديرة منتجات وابتكار | مبتكرة | متعلّمة مدى الحياة",
       "en": "Product & Innovation Manager | Innovator | Lifelong Learner"
@@ -316,10 +354,10 @@ window.CONTENT = {
         "ar": "هاكاثون السياحة — صندوق التنمية السياحي، القصيم. عُرض أمام لجنة تحكيم ومستثمرين وجمهور.",
         "en": "Tourism Hackathon — Tourism Development Fund, Qassim. Pitched to judges, investors and a public audience."
       },
-      "image": "",
+      "image": "assets/img/projects/al-hisn-cover.webp",
       "logo": "assets/img/projects/al-hisn.webp",
       "logoBg": "#330a0a",
-      "imgFit": "",
+      "imgFit": "contain",
       "imgZoom": 100,
       "imgPos": "",
       "gallery": [
@@ -418,10 +456,10 @@ window.CONTENT = {
         "Product Architecture",
         "Gamification"
       ],
-      "image": "",
+      "image": "assets/img/projects/madad-cover.webp",
       "logo": "assets/img/projects/madad.webp",
       "logoBg": "#212145",
-      "imgFit": "",
+      "imgFit": "contain",
       "imgZoom": 100,
       "imgPos": "",
       "links": [
@@ -562,12 +600,12 @@ window.CONTENT = {
         "Stakeholder Analysis",
         "GenAI"
       ],
-      "image": "assets/img/projects/athar-portal.webp",
+      "image": "assets/img/projects/athar-portal-cover.webp",
       "logo": "",
-      "logoBg": "",
-      "imgFit": "",
+      "logoBg": "#0f2714",
+      "imgFit": "contain",
       "imgZoom": 100,
-      "imgPos": "48% 49%",
+      "imgPos": "",
       "links": [
         {
           "type": "deck",
@@ -679,10 +717,10 @@ window.CONTENT = {
         "Vercel",
         "iOS"
       ],
-      "image": "",
+      "image": "assets/img/projects/rafiq-cover.webp",
       "logo": "",
-      "logoBg": "",
-      "imgFit": "",
+      "logoBg": "#f5f1e8",
+      "imgFit": "contain",
       "imgZoom": 100,
       "imgPos": "",
       "links": [],
@@ -893,12 +931,12 @@ window.CONTENT = {
         "Streamlit",
         "RAG"
       ],
-      "image": "assets/img/projects/docs-chatbot.webp",
+      "image": "assets/img/projects/docs-chatbot-cover.webp",
       "logo": "",
-      "logoBg": "",
+      "logoBg": "#0a1830",
       "imgFit": "contain",
-      "imgZoom": 130,
-      "imgPos": "3% 50%",
+      "imgZoom": 100,
+      "imgPos": "",
       "links": [],
       "gallery": []
     },
@@ -997,10 +1035,10 @@ window.CONTENT = {
           "url": "assets/docs/ewc-game-stages.pdf"
         }
       ],
-      "image": "",
+      "image": "assets/img/projects/ewc-game-cover.webp",
       "logo": "assets/img/projects/ewc-game-logo.webp",
       "logoBg": "#c7a68e",
-      "imgFit": "",
+      "imgFit": "contain",
       "imgZoom": 100,
       "imgPos": "",
       "gallery": [
@@ -1099,10 +1137,10 @@ window.CONTENT = {
         "ar": "هاكاثون Mega Future — جمعية صناع بدعم من مؤسسة مسك، مسار إكسبو الرياض.",
         "en": "Mega Future Hackathon — Sonaa Association, supported by Misk Foundation, Riyadh Expo track."
       },
-      "image": "",
+      "image": "assets/img/projects/guardian-of-vision-cover.webp",
       "logo": "assets/img/projects/guardian-of-vision.webp",
-      "logoBg": "#042e66",
-      "imgFit": "",
+      "logoBg": "#07102a",
+      "imgFit": "contain",
       "imgZoom": 100,
       "imgPos": "",
       "links": [
@@ -2150,6 +2188,169 @@ window.CONTENT = {
         },
         "n": 1
       }
+    ],
+    "strengths": [
+      {
+        "g": {
+          "ar": "المنتج والتحليل",
+          "en": "Product & Analysis"
+        },
+        "art": "projects",
+        "items": [
+          {
+            "s": {
+              "ar": "نموذج العمل والخطة المالية",
+              "en": "Business model & financial plan"
+            },
+            "note": {
+              "ar": "دراسة حاجة وجدوى لمعرض ثقافي",
+              "en": "Needs and feasibility study for a cultural centre"
+            },
+            "project": "al-hisn"
+          },
+          {
+            "s": {
+              "ar": "أبحاث السوق وتقييم الاحتياج",
+              "en": "Market research & needs assessment"
+            },
+            "note": {
+              "ar": "منتج تقنية مالية بنموذج أولي مختبر",
+              "en": "A fintech product with a tested prototype"
+            },
+            "project": "madad"
+          },
+          {
+            "s": {
+              "ar": "إدارة المشروع: الإطار المنطقي وجانت ونطاق العمل",
+              "en": "Project delivery: logframe, Gantt, scope of work"
+            },
+            "note": {
+              "ar": "منصة للقطاع غير الربحي نالت ميدالية الابتكار",
+              "en": "A non-profit platform that won the Innovation Medal"
+            },
+            "project": "athar-portal"
+          }
+        ]
+      },
+      {
+        "g": {
+          "ar": "الذكاء الاصطناعي والتقنية",
+          "en": "AI & Engineering"
+        },
+        "art": "experience",
+        "items": [
+          {
+            "s": {
+              "ar": "RAG والنماذج اللغوية",
+              "en": "RAG & language models"
+            },
+            "note": {
+              "ar": "Python · LangChain · FAISS — الأول على القسم",
+              "en": "Python · LangChain · FAISS — 1st in department"
+            },
+            "project": "docs-chatbot"
+          },
+          {
+            "s": {
+              "ar": "بناء تطبيق ويب كامل",
+              "en": "Building a full web app"
+            },
+            "note": {
+              "ar": "Next.js · TypeScript · Postgres، منشور ويعمل",
+              "en": "Next.js · TypeScript · Postgres, live"
+            },
+            "project": "rafiq"
+          },
+          {
+            "s": {
+              "ar": "الرؤية الحاسوبية في المتصفح",
+              "en": "Computer vision in the browser"
+            },
+            "note": {
+              "ar": "تجربة تفاعلية تتبع الوجه بالكاميرا",
+              "en": "An interactive camera face-tracking experience"
+            },
+            "project": "sorting-hat"
+          }
+        ]
+      },
+      {
+        "g": {
+          "ar": "التصميم والتجربة",
+          "en": "Design & Experience"
+        },
+        "art": "library",
+        "items": [
+          {
+            "s": {
+              "ar": "تصميم تطبيقات iOS",
+              "en": "iOS app design"
+            },
+            "note": {
+              "ar": "SwiftUI وبحث المستخدم (قيد التدريب)",
+              "en": "SwiftUI and user research (in training)"
+            },
+            "project": "clarity"
+          },
+          {
+            "s": {
+              "ar": "تصميم الألعاب وسرد القصة",
+              "en": "Game design & storytelling"
+            },
+            "note": {
+              "ar": "لعبة Unity بنهايات متعددة",
+              "en": "A Unity game with multiple endings"
+            },
+            "project": "guardian-of-vision"
+          },
+          {
+            "s": {
+              "ar": "السرد البصري والمونتاج",
+              "en": "Visual storytelling & editing"
+            },
+            "note": {
+              "ar": "فيلم بمرئيات وصوت مولّد بالذكاء الاصطناعي",
+              "en": "A film with AI-made visuals and voice"
+            },
+            "project": "ajmal-bitarikhna"
+          }
+        ]
+      },
+      {
+        "g": {
+          "ar": "التسويق والتواصل",
+          "en": "Marketing & Communication"
+        },
+        "art": "contact",
+        "items": [
+          {
+            "s": {
+              "ar": "كتابة الإعلانات وحملات الفعاليات",
+              "en": "Ad copy & event campaigns"
+            },
+            "note": {
+              "ar": "زاد حضور الفعاليات أكثر من 80٪",
+              "en": "Raised event attendance by over 80%"
+            },
+            "href": "#experience",
+            "proof": {
+              "ar": "الرحلة المهنية",
+              "en": "Career journey"
+            }
+          },
+          {
+            "s": {
+              "ar": "التسويق بالتلعيب",
+              "en": "Gamified marketing"
+            },
+            "note": {
+              "ar": "لعبة ويب لكأس العالم للرياضات الإلكترونية",
+              "en": "A web game for the Esports World Cup"
+            },
+            "project": "ewc-game"
+          }
+        ]
+      }
     ]
   },
   "zones": [
@@ -2339,6 +2540,18 @@ window.CONTENT = {
       "ar": "كل الأعمال",
       "en": "All Work"
     },
+    "roleProof": {
+      "ar": "الدليل على هذا الدور",
+      "en": "Proof of this role"
+    },
+    "placeHint": {
+      "ar": "اضغط أي مبنى لتعرف ما فيه",
+      "en": "Tap any building to see what it holds"
+    },
+    "roleHint": {
+      "ar": "اختر دورًا لترى مشروعًا يثبته",
+      "en": "Pick a role to see a project that proves it"
+    },
     "caseStudy": {
       "ar": "دراسة الحالة",
       "en": "Read case study"
@@ -2504,6 +2717,14 @@ window.CONTENT = {
     "gallery": {
       "ar": "لقطات من المشروع",
       "en": "Screens & visuals"
+    },
+    "proof": {
+      "ar": "الدليل",
+      "en": "Proof"
+    },
+    "allSkills": {
+      "ar": "كل المهارات والأدوات",
+      "en": "All skills & tools"
     }
   }
 };

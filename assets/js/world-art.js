@@ -99,9 +99,12 @@
       hs = el("div", "ly hotspots"); hs.style.setProperty("--d", 18); place(hs, 0, 0, W);
       C.zones.forEach((z) => {
         const p = POS[z.id]; if (!p) return;
-        const b = el(opts.interactive ? "button" : "span", "hs", `<span class="hs-ring"></span><span class="hs-lab"><b>${A.esc(t(z.place))}</b><small>${A.esc(t(z.section))}</small></span>`);
+        // opts.links: each building is a link to its own section of the page (the hero)
+        const b = el(opts.interactive || opts.onPick ? "button" : "span", "hs", `<span class="hs-ring"></span><span class="hs-lab"><b>${A.esc(t(z.place))}</b><small>${A.esc(t(z.section))}</small></span>`);
         b.dataset.zone = z.id; place(b, p[0], p[1]);
         if (opts.interactive) { b.type = "button"; b.setAttribute("aria-label", t(z.place) + " — " + t(z.section)); }
+        // opts.onPick(id, el): each building is a button that tells the page which place was picked (the hero)
+        if (opts.onPick) { b.type = "button"; b.setAttribute("aria-label", t(z.place) + " — " + t(z.section)); b.addEventListener("click", (e) => { e.stopPropagation(); opts.onPick(z.id, b); }); }
         hs.appendChild(b);
       });
       scene.appendChild(hs);
@@ -130,8 +133,10 @@
     function home() {
       const [w, h] = size(); base = cover ? Math.max(w / W, h / H) : Math.min(w / W, h / H);
       minS = Math.min(base, Math.min(w / W, h / H)); // zoom out past the opening view, but only until the whole painting shows (its paper edges)
-      const s = base; const cx = cover ? 1060 : W / 2, cy = cover ? 430 : H / 2;
-      homeView = clamp({ s, x: w / 2 - cx * s, y: h / 2 - cy * s });
+      const s = base * (opts.zoom || 1); const cx = cover ? 1060 : W / 2, cy = cover ? 430 : H / 2;
+      // opts.anchor(w, h) -> { x, y, fx, fy }: put scene point (x, y) at fraction (fx, fy) of the box
+      const an = opts.anchor && opts.anchor(w, h);
+      homeView = clamp(an ? { s, x: w * an.fx - an.x * s, y: h * an.fy - an.y * s } : { s, x: w / 2 - cx * s, y: h / 2 - cy * s });
       return { ...homeView };
     }
     function fly(to, ms = 900) {
@@ -169,11 +174,14 @@
       host.style.setProperty("--px", px.toFixed(3)); host.style.setProperty("--py", py.toFixed(3));
     }
     parHook = setPar;
-    host.addEventListener("pointermove", (e) => {
+    // opts.pointer: a wider element whose pointer drives the parallax (the hero: text and painting together)
+    const pt = opts.pointer || host;
+    pt.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
       const r = host.getBoundingClientRect();
       rawX = ((e.clientX - r.left) / r.width) * 2 - 1; rawY = ((e.clientY - r.top) / r.height) * 2 - 1; setPar();
     });
-    host.addEventListener("pointerleave", () => { rawX = 0; rawY = 0; setPar(); });
+    pt.addEventListener("pointerleave", () => { rawX = 0; rawY = 0; setPar(); });
 
     // drag to pan + wheel zoom (interactive only)
     if (opts.interactive) {
@@ -189,10 +197,35 @@
       host.addEventListener("wheel", (e) => { e.preventDefault(); cancelAnimationFrame(anim); const r = host.getBoundingClientRect(); apply(zoomBy(e.deltaY > 0 ? 0.9 : 1.1, e.clientX - r.left, e.clientY - r.top)); }, { passive: false });
     }
 
+    // opts.panX: slide the painting sideways with a finger or the mouse (the hero on phones); vertical swipes still scroll the page.
+    // A boolean or a function (checked at each press), so the hero can allow it only on narrow screens.
+    const canPan = () => typeof opts.panX === "function" ? opts.panX() : !!opts.panX;
+    if (opts.panX) {
+      let d = null, quietUntil = 0;
+      const sync = () => { host.style.touchAction = canPan() ? "pan-y" : ""; }; sync(); addEventListener("resize", sync);
+      host.addEventListener("pointerdown", (e) => { if (!canPan()) return; d = { x: e.clientX, y: e.clientY, c: { ...cs }, id: e.pointerId, moved: false }; });
+      host.addEventListener("pointermove", (e) => {
+        if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (!d.moved) {
+          if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }   // a page scroll, not a pan
+          if (Math.abs(dx) < 8) return;
+          d.moved = true; moved = true; cancelAnimationFrame(anim); host.classList.add("dragging");
+          try { host.setPointerCapture(d.id); } catch (_) {}
+        }
+        apply({ ...d.c, x: d.c.x + dx });
+      });
+      const end = () => { if (d && d.moved) quietUntil = performance.now() + 350; d = null; host.classList.remove("dragging"); };
+      host.addEventListener("pointerup", end); host.addEventListener("pointercancel", end);
+      // a drag that ends on a building must not count as a tap on it
+      host.addEventListener("click", (e) => { if (performance.now() < quietUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }
+    // slide sideways (same zoom) until a place sits in the middle: the phone's place card turns the map with it
+    function show(id, fx = 0.5) { const p = POS[id]; if (!p) return; const [w] = size(); fly({ s: cs.s, x: w * fx - p[0] * cs.s, y: cs.y }, 650); }
+
     // the whole island in view (the reset button's second press)
     const overview = () => { const [w, h] = size(); const sc = minS; return { s: sc, x: (w - W * sc) / 2, y: (h - H * sc) / 2 }; };
     const atHome = () => Math.abs(cs.s - homeView.s) < 0.004 && Math.abs(cs.x - homeView.x) < 3 && Math.abs(cs.y - homeView.y) < 3;
-    return { host, hotspots: hs, focus, atHome, overview: () => { fly(overview()); }, home: () => { fly(home()); moved = false; }, zoomIn: () => fly(zoomBy(1.3), 400), zoomOut: () => fly(zoomBy(1 / 1.3), 400) };
+    return { host, hotspots: hs, focus, show, atHome, overview: () => { fly(overview()); }, home: () => { fly(home()); moved = false; }, zoomIn: () => fly(zoomBy(1.3), 400), zoomOut: () => fly(zoomBy(1 / 1.3), 400) };
   }
 
   /* A window onto the painting centred on scene point (x, y); z = zoom (1 = native size). */

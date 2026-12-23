@@ -93,7 +93,8 @@
     solution: "الحل", outcome: "النتيجة", tools: "الأدوات", links: "الروابط", label: "النص", url: "الرابط أو الملف", type: "نوع الرابط", award: "الجائزة", status: "الحالة",
     org: "الجهة", date: "التاريخ", points: "النقاط", icon: "الأيقونة", project: "مرتبط بمشروع", education: "التعليم", t: "العنوان", o: "الجهة / الوصف", y: "السنة",
     certifications: "الشهادات", courses: "الدورات", skills: "المهارات", g: "المجموعة", items: "العناصر", languages: "اللغات", l: "اللغة", n: "المستوى (1–5)",
-    id: "المعرّف", pos: "موضع المبنى في اللوحة", place: "اسم المكان", section: "القسم", q: "السؤال", href: "الرابط"
+    id: "المعرّف", pos: "موضع المبنى في اللوحة", place: "اسم المكان", section: "القسم", q: "السؤال", href: "الرابط",
+    strengths: "المهارات مع دليلها (قسم المكتبة)", s: "المهارة", note: "سطر الدليل", art: "مبنى الجزيرة فوق المجموعة", proof: "اسم الدليل (لو ما فيه مشروع)"
   };
   // starting shape for lists that may be empty
   const TEMPLATES = { gallery: { src: "", cap: { ar: "", en: "" } }, links: { type: "doc", label: { ar: "", en: "" }, url: "" } };
