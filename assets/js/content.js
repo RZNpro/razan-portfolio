@@ -1347,15 +1347,17 @@ window.CONTENT = {
         "en": "Cultural short film — Ministry of Culture competition"
       },
       "summary": {
-        "ar": "اخراج ومونتاج فيلم يحيي المواقع الثقافية والتاريخية في محافظة الرس.",
-        "en": "Directing and editing a film that celebrates the cultural and historical sites in Al-Rass Governorate."
+        "ar": "فيلم قصير يحيي المواقع الثقافية والتاريخية في محافظة الرس، أنتجته بأدوات الذكاء الاصطناعي للصورة والصوت، وبنيته على مصادر تاريخية.",
+        "en": "A short film celebrating the cultural and historical sites of Al-Rass Governorate, produced with AI tools for image and sound and built on historical sources."
       },
       "role": {
-        "ar": "إخراج ومونتاج",
-        "en": "Directing & editing"
+        "ar": "البحث والإخراج والإنتاج بالذكاء الاصطناعي والمونتاج",
+        "en": "Research, directing, AI production & editing"
       },
       "tags": [
         "Film",
+        "Generative AI",
+        "Research",
         "Editing",
         "Heritage"
       ],
@@ -1365,13 +1367,17 @@ window.CONTENT = {
       },
       "approach": {
         "ar": [
-          "اختيار المواقع والزوايا",
-          "إعداد المشاهد بأدوات الذكاء الاصطناعي",
+          "رجعت إلى مصادر تاريخية عن مواقع الرس وتاريخها",
+          "اخترت المواقع والزوايا، وأضفت شعرًا تاريخيًا يربط المكان بذاكرته",
+          "أنتجت المشاهد المرئية بأدوات الذكاء الاصطناعي",
+          "أنتجت الصوت والتعليق الصوتي بالذكاء الاصطناعي",
           "مونتاج يبني إيقاع القصة"
         ],
         "en": [
-          "Chose sites and angles",
-          "Built the scenes with AI tools",
+          "Researched historical sources on Al-Rass and its sites",
+          "Chose sites and angles, and added historical poetry that ties each place to its memory",
+          "Produced the visuals with AI video tools",
+          "Produced the sound and voice-over with AI",
           "Edited to build the story’s rhythm"
         ]
       },
@@ -1388,17 +1394,61 @@ window.CONTENT = {
         ]
       },
       "tools": [
-        "Video",
-        "Editing"
+        "AI video generation",
+        "AI voice",
+        "Video editing"
       ],
-      "image": "",
+      "image": "assets/img/projects/ajmal-bitarikhna.webp",
       "logo": "",
       "logoBg": "",
       "imgFit": "",
       "imgZoom": 100,
       "imgPos": "",
       "links": [],
-      "gallery": []
+      "gallery": [
+        {
+          "src": "assets/img/gallery/ajmal-bitarikhna-1.webp",
+          "cap": {
+            "ar": "بئر الرس",
+            "en": "The Al-Rass well"
+          }
+        },
+        {
+          "src": "assets/img/gallery/ajmal-bitarikhna-2.webp",
+          "cap": {
+            "ar": "ملح الجريف",
+            "en": "Al-Jurayf salt"
+          }
+        },
+        {
+          "src": "assets/img/gallery/ajmal-bitarikhna-3.webp",
+          "cap": {
+            "ar": "معلم من معالم الرس",
+            "en": "A landmark of Al-Rass"
+          }
+        },
+        {
+          "src": "assets/img/gallery/ajmal-bitarikhna-4.webp",
+          "cap": {
+            "ar": "طبيعة الرس",
+            "en": "Al-Rass nature"
+          }
+        },
+        {
+          "src": "assets/img/gallery/ajmal-bitarikhna-5.webp",
+          "cap": {
+            "ar": "نقش ثمودي في جبال السواج",
+            "en": "Thamudic inscription in the Sawaj mountains"
+          }
+        },
+        {
+          "src": "assets/img/gallery/ajmal-bitarikhna-6.webp",
+          "cap": {
+            "ar": "ليل الصحراء والفلك",
+            "en": "Desert night and astronomy"
+          }
+        }
+      ]
     }
   ],
   "experience": [
