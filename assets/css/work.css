@@ -622,3 +622,19 @@ html[data-theme="dark"] .lb-book.light { color: #2F4738; }
 html[data-theme="dark"] .lb-book.light .pm { border-color: rgba(47,71,56,.55); }
 html[data-theme="dark"] .filters button[aria-selected="true"] { background: #E9DFC6; color: #1C2A21; border-color: #E9DFC6; }
 html[data-theme="dark"] .filters button[aria-selected="true"] .n { background: rgba(28,42,33,.12); color: #1C2A21; }
+
+/* hero island: only calm motion (waterfalls, the river, slow mist, the portal); no fish, shooting stars or sparkles here */
+#hero-art .fishes, #hero-art .meteors, #hero-art .spk, #hero-art .beam { display: none !important; }
+#hero-art .wisp { animation-duration: 80s; }
+#hero-art.art-still *, #hero-art.art-still { animation-play-state: paused !important; }
+/* anywhere off the buildings opens the full map: a pointer and a small note that follows it */
+#hero-art { cursor: pointer; }
+#hero-art .hs { cursor: pointer; }
+.art-go { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(250,247,240,.94); color: #2F4738; font: 600 .82rem/1 var(--f-body); white-space: nowrap; box-shadow: 0 6px 16px -8px rgba(20,30,24,.45);
+  opacity: 0; transition: opacity .15s ease-out; }
+.art-go .ic { width: 15px; height: 15px; }
+.art-go.on { opacity: 1; }
+html[data-theme="dark"] .art-go { background: #F3EFE3; color: #1C2A21; }
+@media (prefers-reduced-motion: reduce) { .art-go { transition: none; } }
+html[dir="rtl"] .art-go { left: 0; right: auto; }

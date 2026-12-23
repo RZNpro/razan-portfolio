@@ -48,6 +48,25 @@
       anchor: (w, h) => { const rtl = A.lang === "ar"; return wide() ? { x: 1090, y: 400, fx: rtl ? 0.44 : 0.56, fy: 0.5 } : { x: 900, y: 360, fx: rtl ? 0.3 : 0.7, fy: 0.42 }; },
       panX: () => !wide(),
     });
+    // a tap on the island anywhere but a building opens the full map (a drag never counts: the art swallows that click)
+    const art = document.getElementById("hero-art");
+    const tip = document.createElement("span"); tip.className = "art-go"; tip.setAttribute("aria-hidden", "true");
+    tip.innerHTML = `${ic("map")}<span>${A.lang === "ar" ? "افتح الخريطة كاملة" : "Open the full map"}</span>`;
+    document.querySelectorAll(".art-go").forEach((x) => x.remove()); document.body.appendChild(tip);   // outside the stage, so its soft edge never fades the note
+    art.addEventListener("click", (e) => {
+      if (e.target.closest(".hs") || document.querySelector("#role-pop.open")) return;
+      location.href = "world.html";
+    });
+    if (matchMedia("(hover: hover)").matches) {
+      art.addEventListener("pointermove", (e) => {
+        const onSpot = e.target.closest(".hs");
+        tip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 18}px)`;
+        tip.classList.toggle("on", !onSpot && !document.querySelector("#role-pop.open"));
+      });
+      art.addEventListener("pointerleave", () => tip.classList.remove("on"));
+    }
+    // the island only lives while it is on screen (no work, no battery, once you scroll past it)
+    if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => art.classList.toggle("art-still", !en.isIntersecting)).observe(art);
   }
 
   function about() {
