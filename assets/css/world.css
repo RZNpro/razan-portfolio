@@ -356,3 +356,5 @@ html[data-theme="dark"] .car-btn { color: #FFFDF6; }
   .river .flow-a { animation-duration: 6.5s; opacity: .32; } .river .flow-b { animation-duration: 11s; opacity: .22; }
   .fall { animation-duration: 1.8s; }
 }
+/* night: the drawer close button is a light disc, so its X keeps dark ink (--forest-d turns light at night) */
+html[data-theme="dark"] .d-close { color: #2F4738; }

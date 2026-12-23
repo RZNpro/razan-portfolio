@@ -617,3 +617,8 @@ html[data-theme="dark"] .lb-arch:first-child p { color: rgba(243,239,227,.85); }
 /* night: outline buttons on the dark contact panel keep light ink (--ivory turns dark at night) */
 html[data-theme="dark"] .btn-line { color: #F3EFE3; border-color: rgba(243,239,227,.4); }
 html[data-theme="dark"] .btn-line:hover { background: rgba(243,239,227,.1); }
+/* night: the light (gold, sand) course books keep dark ink; the chosen project filter is filled again */
+html[data-theme="dark"] .lb-book.light { color: #2F4738; }
+html[data-theme="dark"] .lb-book.light .pm { border-color: rgba(47,71,56,.55); }
+html[data-theme="dark"] .filters button[aria-selected="true"] { background: #E9DFC6; color: #1C2A21; border-color: #E9DFC6; }
+html[data-theme="dark"] .filters button[aria-selected="true"] .n { background: rgba(28,42,33,.12); color: #1C2A21; }
