@@ -610,3 +610,7 @@ html[data-theme="dark"] .sec-tab .st-place { color: #22362A !important; }
 html[data-theme="dark"] .sec-tab .st-sec { color: #73563F; }
 html[data-theme="dark"] .sec-tab .st-door { border-color: rgba(34,54,42,.35); }
 html[data-theme="dark"] .sec-h.has-tab h2 { border-top-color: #F3EFE3; }
+/* night: the first education arch keeps a dark green face, so its year and title stay readable */
+html[data-theme="dark"] .lb-arch:first-child { background: #2F4738; color: #F3EFE3; border-color: rgba(232,207,148,.25); }
+html[data-theme="dark"] .lb-arch:first-child .lb-yr { color: #E8CF94; }
+html[data-theme="dark"] .lb-arch:first-child p { color: rgba(243,239,227,.85); }
