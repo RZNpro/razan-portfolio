@@ -18,7 +18,7 @@
         ${roles().map((r, i) => `<button type="button" class="hr-role" data-i="${i}" aria-pressed="false" aria-controls="role-pop">${ic(r.icon)}<span>${esc(t(r.label))}</span></button>`).join("")}
       </div>
       <p class="hr-hint rv">${esc(t(u.roleHint))}</p>
-      <div class="cta rv"><a class="btn btn-solid lg" href="#projects"><span>${t(u.viewWork)}</span>${ic("arrow", "dir")}</a><a class="btn btn-ghost lg" href="world.html">${ic("map")}<span>${t(u.explore)}</span></a></div>`;
+      <div class="cta rv"><a class="btn btn-solid lg" href="#projects"><span>${t(u.viewWork)}</span>${ic("arrow", "dir")}</a><a class="btn btn-ghost lg btn-map" href="world.html">${ic("map")}<span>${t(u.explore)}</span>${ic("arrow", "dir")}</a></div>`;
     box.querySelectorAll(".hr-role").forEach((b) => b.addEventListener("click", () => pick(+b.dataset.i)));
     cards();
   }

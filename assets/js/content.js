@@ -124,7 +124,7 @@ window.CONTENT = {
       ]
     },
     "seekingTitle": {
-      "ar": "وش أدوّر عليه",
+      "ar": "وش أدوّر عليه؟",
       "en": "What I'm looking for"
     },
     "seeking": {
@@ -2513,8 +2513,8 @@ window.CONTENT = {
       }
     },
     "explore": {
-      "ar": "استكشف عالمي",
-      "en": "Explore My World"
+      "ar": "تجوّل في خريطتي",
+      "en": "Walk my world map"
     },
     "proView": {
       "ar": "العرض المهني",

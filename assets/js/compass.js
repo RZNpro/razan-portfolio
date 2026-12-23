@@ -58,6 +58,9 @@
     if (aim != null) { while (d - aim > 180) d -= 360; while (d - aim < -180) d += 360; }
     aim = d; box.querySelector(".cp-needle").style.transform = `rotate(${d}deg)`;
   }
+  // phones: the dial steps aside while you read downwards and comes back when you scroll up
+  let lastY = scrollY;
+  addEventListener("scroll", () => { const y = scrollY; if (box && !open && innerWidth <= 860 && Math.abs(y - lastY) > 6) box.classList.toggle("away", y > lastY); lastY = y; }, { passive: true });
   function show() { if (box) box.classList.toggle("on", heroGone && !!cur); if (!(heroGone && cur) && open) setOpen(false); }
   function setOpen(v, focusBtn) {
     open = v; if (!box) return;

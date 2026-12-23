@@ -7,10 +7,11 @@
   // every section opens with a small window onto its building on the island, and the building's name
   const head = (eyebrow, title, sub, id) => { const z = C.zones.find((x) => x.id === id);
     // the window is a <span> (a <div> would break out of the <p>); the place name only when it adds something
-    const win = z && window.RWArt ? RWArt.paint(z.pos, .34).replace(/^<div/, "<span").replace(/<\/div>$/, "</span>") : "";
-    const label = z && t(z.place) !== eyebrow ? `${esc(t(z.place))} · ${eyebrow}` : eyebrow;
-    const mark = win ? `<span class="sh-win" aria-hidden="true">${win}</span><span>${label}</span>` : `${ic("sparkle", "gold")}<span>${eyebrow}</span>`;
-    return `<header class="sec-h rv"><p class="eyebrow">${mark}</p><h2 id="${id}-t">${title}</h2>${sub ? `<p class="sec-sub">${sub}</p>` : ""}</header>`; };
+    const win = z && window.RWArt ? RWArt.paint(z.pos, .5).replace(/^<div/, "<span").replace(/<\/div>$/, "</span>") : "";
+    // an index tab standing on the section's line: an arched door onto the building, the place, then the section
+    const place = z ? esc(t(z.place)) : eyebrow, sec = z && t(z.place) !== eyebrow ? `<span class="st-sec">${eyebrow}</span>` : "";
+    const mark = win ? `<span class="st-door" aria-hidden="true">${win}</span><span class="st-place">${place}</span>${sec}` : `${ic("sparkle", "gold")}<span>${eyebrow}</span>`;
+    return `<header class="sec-h rv${win ? " has-tab" : ""}"><p class="eyebrow${win ? " sec-tab" : ""}">${mark}</p><h2 id="${id}-t">${title}</h2>${sub ? `<p class="sec-sub">${sub}</p>` : ""}</header>`; };
 
   function hero() {
     const p = C.person, u = C.ui;
@@ -20,7 +21,7 @@
       <div class="hero-stage">
         <div id="hero-art" role="img" aria-label="${esc(t(u.worldTitle))}"></div>
         <div class="hero-veil" aria-hidden="true"></div>
-        <p class="hero-hint" aria-hidden="true">${ic("map")}<span>${esc(t(u.placeHint))}</span></p>
+        <p class="hero-hint" aria-hidden="true"><span>${esc(t(u.placeHint))}</span><svg viewBox="0 0 60 50" class="hh-arrow"><path d="M8 4 C 10 22, 22 36, 46 42"/><path d="M36 34 L47 42 L35 47"/></svg></p>
         <div class="role-pop" id="role-pop" aria-live="polite"></div>
       </div>
       <div class="hero-in">
@@ -29,7 +30,7 @@
           <p class="intro rv">${esc(t(p.intro))}</p>
           <div class="cta rv">
             <a class="btn btn-solid lg" href="#projects"><span>${t(u.viewWork)}</span>${ic("arrow", "dir")}</a>
-            <a class="btn btn-ghost lg" href="world.html">${ic("map")}<span>${t(u.explore)}</span></a>
+            <a class="btn btn-ghost lg btn-map" href="world.html">${ic("map")}<span>${t(u.explore)}</span>${ic("arrow", "dir")}</a>
           </div>
         </div>
       </div>
@@ -50,7 +51,7 @@
   }
 
   function about() {
-    const a = C.about, u = C.ui;
+    const a = C.about, u = C.ui, z = C.zones.find((x) => x.id === "about");
     document.getElementById("about").innerHTML = `<div class="wrap">
       ${head(t(u.nav.about), t(u.aboutT), "", "about")}
       <div class="about-g">
@@ -58,15 +59,15 @@
           <p class="lead">${esc(t(a.lead))}</p>
           <p>${esc(t(a.body))}</p>
           ${a.now ? `<p class="ab-now"><span class="ab-dot"></span>${esc(t(a.now))}</p>` : ""}
-          ${a.approach ? `<h3 class="mini">${esc(t(a.approachTitle))}</h3><ol class="ab-steps">${t(a.approach).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
-          ${a.seeking ? `<h3 class="mini">${esc(t(a.seekingTitle))}</h3><p class="ab-seek">${esc(t(a.seeking))}</p>` : ""}
-          <h3 class="mini">${t(u.interests)}</h3>
-          <p class="chips">${t(a.interests).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</p>
         </div>
-        <dl class="facts rv">
-          ${a.facts.map((f) => `<div><dt>${esc(t(f.k))}</dt><dd>${esc(t(f.v))}</dd></div>`).join("")}
-        </dl>
+        <div class="about-side rv">
+          ${z && window.RWArt ? `<div class="ab-town" aria-hidden="true">${RWArt.paint(z.pos, 1.15)}</div>` : ""}
+          <dl class="facts">${a.facts.map((f) => `<div><dt>${esc(t(f.k))}</dt><dd>${esc(t(f.v))}</dd></div>`).join("")}</dl>
+        </div>
       </div>
+      ${a.seeking ? `<div class="ab-seek rv"><h3>${esc(t(a.seekingTitle))}</h3><p>${esc(t(a.seeking).trim())}</p></div>` : ""}
+      ${a.approach ? `<div class="ab-row rv"><h3>${esc(t(a.approachTitle))}</h3><ol class="ab-path">${t(a.approach).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
+      <div class="ab-row rv"><h3>${t(u.interests)}</h3><p class="chips">${t(a.interests).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</p></div>
       <div class="words" id="words"></div></div>`;
     words();
   }
@@ -104,7 +105,16 @@
       box.className = "words rv in";
       box.innerHTML = `<header class="words-h"><div><h3>${esc(t(W.title))}</h3><p>${esc(t(W.lead))}</p></div>${invite}</header>
         <div class="wsky" aria-label="${esc(t(W.title))}">${rows.slice(0, 12).map(tw).join("")}</div>`;
-      box.querySelectorAll(".tw").forEach((el) => el.addEventListener("click", () => el.classList.toggle("open")));
+      // a tweet never hangs below the sky: lift it so its whole text shows, and again when it opens
+      const fit = (el) => { const sky = el.parentElement; el.style.top = ""; const room = sky.clientHeight - 12;
+        if (el.offsetTop + el.offsetHeight > room) el.style.top = Math.max(8, room - el.offsetHeight) + "px"; };
+      const fitAll = () => box.querySelectorAll(".tw").forEach(fit);
+      box.querySelectorAll(".tw").forEach((el) => {
+        el.addEventListener("click", () => { el.classList.toggle("open"); fit(el); });
+        ["mouseenter", "mouseleave", "focus", "blur"].forEach((ev) => el.addEventListener(ev, () => requestAnimationFrame(() => fit(el))));
+      });
+      requestAnimationFrame(fitAll); addEventListener("resize", fitAll);
+      if (document.fonts) document.fonts.ready.then(fitAll);
     };
     if (wordsRows) return paint(wordsRows);
     paint([]);
@@ -129,46 +139,34 @@
   const badge = (p) => p.image && p.logo ? `<span class="p-badge" style="--lbg:${esc(p.logoBg || "#F3EFE3")}"><img src="${esc(p.logo)}" alt=""></span>` : "";
   const prize = (p) => p.award ? `<span class="award">${ic("medal")}${esc(t(p.award))}</span>` : p.status ? `<span class="status">${esc(t(p.status))}</span>` : "";
 
-  function door(p, i) {
-    return `<a class="door rv" href="${href(p)}" data-slug="${p.slug}" style="--d:${i * 90}ms" aria-haspopup="dialog">
-      <span class="door-arch">${A.visual(p, 1)}${badge(p)}<span class="door-light" aria-hidden="true"></span></span>
-      <span class="door-txt">
-        <small>${esc(t(C.categories[p.cat]))}${p.year ? ` · ${p.year}` : ""}</small>
-        <b>${esc(t(p.title))}</b>
-        <em>${esc(t(p.kicker))}</em>
-        ${prize(p)}
-      </span>
-    </a>`;
-  }
   function projCard(p) {
     return `<a class="pcard rv" href="${href(p)}" data-slug="${p.slug}" aria-haspopup="dialog">
-      <span class="p-art">${A.visual(p, 0.9)}${badge(p)}</span>
+      <span class="p-art">${A.visual(p, 0.9)}</span>
       <span class="p-body">
         <span class="p-meta">${esc(t(C.categories[p.cat]))}${p.year ? ` · ${p.year}` : ""}</span>
         <b class="p-title">${esc(t(p.title))}</b>
         <span class="p-kick">${esc(t(p.kicker))}</span>
-        <span class="tags">${p.tags.slice(0, 3).map((x) => `<span>${esc(x)}</span>`).join("")}</span>
         <span class="p-foot">${prize(p)}<span class="more">${ar() ? "ملخص" : "Summary"} ${ic("arrow", "dir")}</span></span>
       </span>
     </a>`;
   }
 
   function projects() {
-    const u = C.ui; const feat = C.projects.filter((p) => p.featured);
-    // "All work" lists every project, featured ones included, so no category is ever empty.
+    const u = C.ui;
     const count = (k) => C.projects.filter((p) => k === "all" || p.cat === k).length;
-    const shown = C.projects.filter((p) => filter === "all" || p.cat === filter);
+    // featured projects lead the list
+    const order = (l) => l.filter((p) => p.featured).concat(l.filter((p) => !p.featured));
+    const shown = order(C.projects.filter((p) => filter === "all" || p.cat === filter));
     document.getElementById("projects").innerHTML = `<div class="wrap">
-      ${head(t(u.nav.projects), t(u.sel), t(u.selSub), "projects")}
-      <div class="doors">${feat.map(door).join("")}</div>
-      <div class="all-h rv"><h3>${t(u.allProjects)}</h3>
+      ${head(t(u.nav.projects), t(u.allProjects), t(u.selSub), "projects")}
+      <div class="all-h rv">
         <div class="filters" role="tablist">${Object.keys(C.categories).filter((k) => count(k)).map((k) => `<button role="tab" aria-selected="${k === filter}" data-f="${k}">${esc(t(C.categories[k]))}<span class="n">${count(k)}</span></button>`).join("")}</div>
       </div>
       <div class="pgrid">${shown.map(projCard).join("")}</div>
     </div>`;
     document.querySelectorAll(".filters button").forEach((b) => b.onclick = () => {
       filter = b.dataset.f;
-      const grid = document.querySelector(".pgrid"); const list = C.projects.filter((p) => filter === "all" || p.cat === filter);
+      const grid = document.querySelector(".pgrid"); const list = order(C.projects.filter((p) => filter === "all" || p.cat === filter));
       document.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
       // only the cards change (no flash of the whole section)
       const swap = () => { grid.innerHTML = list.map(projCard).join(""); grid.querySelectorAll(".rv").forEach((x) => x.classList.add("in")); };
@@ -176,7 +174,6 @@
     });
   }
 
-  /* the summary sheet: one <dialog>, filled per project */
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ar = () => A.lang === "ar";
   function sheetHTML(p) {
@@ -295,43 +292,74 @@
     </div>`;
   }
 
+  /* ---------- library: proof first (on green), then education arches, certificates, courses + languages.
+     Everything opens on a tap; long lists start folded so the section stays short. ---------- */
+  const L_ = (ar_, en_) => ar() ? ar_ : en_;
+  const pm = `<i class="pm" aria-hidden="true"></i>`;
   function library() {
     const u = C.ui, L = C.library;
+    const COURSE_N = 5, extra = Math.max(0, L.courses.length - COURSE_N);
+    const books = ["#2F4738", "#80604A", "#3E5A47", "#C9A45C", "#7A4650", "#405D4B", "#DCE5D6", "#6B4F3B", "#24372B"];
     document.getElementById("library").innerHTML = `<div class="wrap">
       ${head(t(u.nav.library), t(u.libT), t(u.libSub), "library")}
-      <div class="lib">
-        <section class="shelf rv"><h3>${ic("cap")}${t(u.edu)}</h3>
-          ${L.education.map((e) => `<div class="li"><p class="li-t">${esc(t(e.t))}</p><p class="li-o">${esc(t(e.o))}</p><span class="yr">${e.y}</span></div>`).join("")}
-          <h3 class="mt">${ic("medal")}${t(u.certs)}</h3>
-          ${L.certifications.map((e) => `<div class="li"><p class="li-t" dir="ltr">${esc(t(e.t))}</p><p class="li-o">${esc(t(e.o))}</p></div>`).join("")}
+      ${strengths()}
+      <section class="lb-sec rv" id="lb-edu"><div class="lb-h"><h3>${t(u.edu)}</h3>
+          <button type="button" class="lb-all" data-for="lb-edu" aria-expanded="false">${L_("افتح الكل", "Open all")}</button></div>
+        <div class="lb-edu">${L.education.map((e) => `<details class="lb-arch"><summary><span class="lb-yr">${e.y}</span><b>${esc(t(e.t))}</b>${pm}</summary><p>${esc(t(e.o))}</p></details>`).join("")}</div>
+      </section>
+      <section class="lb-sec rv"><div class="lb-h"><h3>${t(u.certs)}</h3></div>
+        <div class="lb-certs">${L.certifications.map((e) => { const [ab, ...rest] = t(e.t).split(" — ");
+          return `<details class="lb-cert"><summary><span class="seal" dir="ltr">${ic("medal")}<i>${esc(ab)}</i></span><b dir="ltr">${esc(rest.join(" — ") || ab)}</b>${pm}</summary><p>${esc(t(e.o))}</p></details>`; }).join("")}</div>
+      </section>
+      <div class="lb-two">
+        <section class="lb-sec rv" id="lb-courses"><div class="lb-h"><h3>${t(u.courses)}</h3></div>
+          <div class="lb-books">${L.courses.map((e, i) => { const c = books[i % books.length], light = /^#(DCE|C9A)/i.test(c);
+            return `<details class="lb-book${light ? " light" : ""}" style="--c:${c};--o:${[0, 14, 4, 20, 8, 2, 16][i % 7]}px"${i >= COURSE_N ? " hidden" : ""}><summary><b>${esc(t(e.t))}</b>${pm}</summary><p>${esc(t(e.o))}</p></details>`; }).join("")}
+            <span class="lb-plank" aria-hidden="true"></span></div>
+          ${extra ? `<button type="button" class="lb-more" aria-expanded="false">${L_(`اعرض كل الدورات (${L.courses.length})`, `Show all ${L.courses.length} courses`)}</button>` : ""}
         </section>
-        <section class="shelf rv"><h3>${ic("book")}${t(u.courses)}</h3>
-          ${L.courses.map((e) => `<div class="li sm"><p class="li-t">${esc(t(e.t))}</p><p class="li-o">${esc(t(e.o))}</p></div>`).join("")}
-          <h3 class="mt">${ic("globe")}${t(u.langs)}</h3>
-          <div class="langs">${L.languages.map((l) => `<div><span>${esc(t(l.l))}</span><i class="dots" aria-label="${esc(t(l.v))}">${[1, 2, 3, 4, 5].map((n) => `<b class="${n <= l.n ? "on" : ""}"></b>`).join("")}</i><em>${esc(t(l.v))}</em></div>`).join("")}</div>
+        <section class="lb-sec rv"><div class="lb-h"><h3>${t(u.langs)}</h3></div>
+          <ul class="lb-langs">${L.languages.map((l) => { const glyph = { "العربية": "ض", "الإنجليزية": "En", "اليابانية": "あ", "الصينية": "中" }[l.l.ar] || t(l.l).slice(0, 1);
+            const segs = [0, 1, 2, 3, 4].map((k) => `<circle class="${k < l.n ? "on" : ""}" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="16 84" stroke-dashoffset="${-2 - k * 20}"/>`).join("");
+            return `<li><span class="dial" role="img" aria-label="${esc(t(l.v))} (${l.n}/5)"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-90 50 50)">${segs}</g></svg><span>${esc(glyph)}</span></span><b>${esc(t(l.l))}</b><small>${esc(t(l.v))}</small></li>`; }).join("")}</ul>
         </section>
       </div>
-      ${strengths()}
-      <details class="all-skills">
-        <summary><span>${t(u.allSkills || { ar: "كل المهارات والأدوات", en: "All skills & tools" })}</span>${ic("arrow")}</summary>
-        <div class="skills">${L.skills.map((s) => `<section class="sk"><h3>${esc(t(s.g))}</h3><p class="chips">${t(s.items).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</p></section>`).join("")}</div>
-      </details>
+      <section class="lb-sec rv" id="lb-skills"><div class="lb-h"><h3>${t(u.allSkills || { ar: "كل المهارات والأدوات", en: "All skills & tools" })}</h3>
+          <button type="button" class="lb-all" data-for="lb-skills" aria-expanded="false">${L_("افتح الكل", "Open all")}</button></div>
+        <div class="lb-tools">${L.skills.map((s) => { const it = t(s.items);
+          return `<details class="lb-tool"><summary><b>${esc(t(s.g))}</b><small>${it.length} ${L_(it.length > 10 ? "مهارة" : "مهارات", "skills")}</small>${pm}</summary><p class="chips">${it.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</p></details>`; }).join("")}</div>
+      </section>
     </div>`;
+    const box = document.getElementById("library");
+    box.querySelectorAll(".lb-all").forEach((b) => b.onclick = () => {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      document.getElementById(b.dataset.for).querySelectorAll("details").forEach((d) => d.open = open);
+      b.setAttribute("aria-expanded", String(open)); b.textContent = open ? L_("اطوِ الكل", "Fold all") : L_("افتح الكل", "Open all");
+    });
+    const more = box.querySelector(".lb-more");
+    if (more) more.onclick = () => {
+      const open = more.getAttribute("aria-expanded") !== "true";
+      box.querySelectorAll(".lb-book").forEach((d, i) => { if (i >= COURSE_N) d.hidden = !open; });
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? L_("اعرض أقل", "Show fewer") : L_(`اعرض كل الدورات (${L.courses.length})`, `Show all ${L.courses.length} courses`);
+    };
   }
 
-  /* strengths with their proof: one floating island per field (a window onto its building), three or so skills each,
-     and every skill opens the project that proves it (the summary sheet first, like a project card) */
+  /* strengths with their proof: on a green panel, the field on the start side and its skills beside it.
+     No covers here (the projects already show them): each proof is a small chip with the project's mark,
+     and it opens that project's summary sheet. */
   function strengths() {
     const S = C.library.strengths || []; if (!S.length) return "";
     const u = C.ui;
-    return `<div class="isles">${S.map((f, i) => { const z = C.zones.find((x) => x.id === f.art); return `<section class="isle rv" style="--d:${i * 80}ms">
-      <header><span class="isle-art" aria-hidden="true">${z && window.RWArt ? RWArt.paint(z.pos, .55) : ""}</span>
-        <h3>${esc(t(f.g))}</h3><span class="isle-n">${f.items.length} ${ar() ? (f.items.length > 2 ? "أدلة" : "دليلان") : "proofs"}</span></header>
-      <ul>${f.items.map((it) => { const p = it.project && bySlug(it.project);
-        const link = p ? `<a class="proof" href="project.html?p=${p.slug}" data-slug="${p.slug}" aria-haspopup="dialog">${t(u.proof)}: ${esc(t(p.title))} ${ic("arrow", "dir")}</a>`
-          : it.href ? `<a class="proof" href="${esc(it.href)}">${t(u.proof)}: ${esc(t(it.proof) || "")} ${ic("arrow", "dir")}</a>` : "";
-        return `<li><b>${esc(t(it.s))}</b><span>${esc(t(it.note))}</span>${link}</li>`; }).join("")}</ul>
-    </section>`; }).join("")}</div>`;
+    const mark = (p) => p.logo ? `<span class="pf-mark" style="--lbg:${esc(p.logoBg || "#F3EFE3")}"><img src="${esc(p.logo)}" alt=""></span>`
+      : `<span class="pf-mark" style="--lbg:${esc(p.logoBg || "#2F4738")}"><i>${esc(t(p.title).slice(0, 1))}</i></span>`;
+    return `<section class="lb-proof rv" aria-labelledby="pf-t">
+      <header class="lb-h"><div><h3 id="pf-t">${L_("مهاراتي ودليلها", "Skills, with proof")}</h3><p>${L_("كل مهارة معها العمل اللي يثبتها. اضغط على الدليل لترى ملخّصه.", "Each skill comes with the work that proves it. Tap a proof for its summary.")}</p></div></header>
+      ${S.map((f) => `<div class="pf-row"><h4>${esc(t(f.g))}</h4><ul>${f.items.map((it) => { const p = it.project && bySlug(it.project);
+        const link = p ? `<a class="proof" href="project.html?p=${p.slug}" data-slug="${p.slug}" aria-haspopup="dialog">${mark(p)}<span>${esc(t(p.title))}</span>${ic("arrow", "dir")}</a>`
+          : it.href ? `<a class="proof" href="${esc(it.href)}"><span>${esc(t(it.proof) || t(u.proof))}</span>${ic("arrow", "dir")}</a>` : "";
+        return `<li><b>${esc(t(it.s))}</b><small>${esc(t(it.note))}</small>${link}</li>`; }).join("")}</ul></div>`).join("")}
+    </section>`;
   }
 
   function contact() {
