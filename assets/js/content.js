@@ -784,11 +784,11 @@ window.CONTENT = {
         "ar": "مشروع فريق في أكاديمية مطوري Apple — أكاديمية طويق.",
         "en": "Team project at the Apple Developer Academy — Tuwaiq Academy."
       },
-      "image": "",
+      "image": "assets/img/projects/clarity-cover.webp",
       "logo": "assets/img/projects/clarity.webp",
       "logoBg": "#EEEAF7",
-      "imgFit": "",
-      "imgZoom": 120,
+      "imgFit": "contain",
+      "imgZoom": 100,
       "imgPos": "",
       "links": [
         {
@@ -1213,10 +1213,10 @@ window.CONTENT = {
         "ar": "لعبة لفعالية أكاديمية مطوري Apple، تفرز المشاركين على منازل تمثل تخصصات الأكاديمية.",
         "en": "Built for an Apple Developer Academy event — sorts participants into houses representing the Academy's specializations."
       },
-      "image": "",
+      "image": "assets/img/projects/sorting-hat-cover.webp",
       "logo": "assets/img/projects/sorting-hat-logo.webp",
       "logoBg": "#1d0b3e",
-      "imgFit": "",
+      "imgFit": "contain",
       "imgZoom": 100,
       "imgPos": "",
       "links": [],
@@ -1337,7 +1337,7 @@ window.CONTENT = {
         945,
         610
       ],
-      "year": "",
+      "year": "2025",
       "title": {
         "ar": "أجمل بتاريخنا",
         "en": "Ajmal Bitarikhna"
@@ -1400,8 +1400,8 @@ window.CONTENT = {
       ],
       "image": "assets/img/projects/ajmal-bitarikhna.webp",
       "logo": "",
-      "logoBg": "",
-      "imgFit": "",
+      "logoBg": "linear-gradient(180deg, #14707a 0 50%, #9f4a04 50% 100%)",
+      "imgFit": "contain",
       "imgZoom": 100,
       "imgPos": "",
       "links": [],
