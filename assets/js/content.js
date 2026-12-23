@@ -1523,12 +1523,12 @@ window.CONTENT = {
       "date": "2024",
       "points": {
         "ar": [
-          "قدت حلاً لتعزيز التفاعل في كأس العالم للرياضات الإلكترونية (EWC) من تصميم الفكرة، و دراسة الجدوى حتى النشر.",
+          "قدت حلاً تسويقياً بالتلعيب لكأس العالم للرياضات الإلكترونية (EWC)، من الفكرة ودراسة الجدوى حتى النشر.",
           "بنيت واختبرت نماذج إثبات المفهوم، وأعددت تقارير الأداء المستخدمة في تقييم النتائج.",
           "صممت و طورت المرئيات، الاحداث، الالعاب في اللعبة، وطورتها ثم نشرتها."
         ],
         "en": [
-          "Led a solution to drive engagement at the Esports World Cup (EWC) from concept design, feasibility study to deployment.",
+          "Led a gamified marketing solution to drive engagement with the Esports World Cup (EWC), from concept and feasibility study to deployment.",
           "Built and tested Proof of Concept models and produced performance reports used to assess engagement outcomes.",
           "I designed and developed the visuals, events, and gameplay in the game, developed them, and then published them."
         ]
@@ -1536,8 +1536,8 @@ window.CONTENT = {
     },
     {
       "role": {
-        "ar": "قائدة العمليات والمحتوى",
-        "en": "Operations & Content Lead"
+        "ar": "قائدة العمليات والمحتوى التسويقي",
+        "en": "Operations & Marketing Content Lead"
       },
       "org": {
         "ar": "برنامج تدريبي",
@@ -1546,18 +1546,18 @@ window.CONTENT = {
       "date": "2022 – 2023",
       "points": {
         "ar": [
+          "كتبت إعلانات الفعاليات والورش وحملاتها الترويجية؛ فزاد حضورها بأكثر من ٨٠٪.",
+          "محتوى ترويجي رفع معدلات التسجيل والمشاركة في البرامج",
           "إدارة العمليات: الجدولة، تنسيق المحاضرين، ولوجستيات الفعاليات",
-          "محتوى ترويجي رفع معدلات التسجيل والمشاركة",
           "تصميم مواد تعليمية وعروض احترافية، وإنتاج ومونتاج الفيديو",
-          "تقارير أداء ومؤشرات KPIs لدعم القرار",
-          "كتابة المحتوي، الاعلانات، و زادت نسبة الحضور للفعليات و الورش التي كتبت اعلاناتها بنسبة اكثر من ٨٠٪ من الطلاب. "
+          "تقارير أداء ومؤشرات KPIs لقياس أثر الحملات ودعم القرار"
         ],
         "en": [
+          "Wrote the ads and promo campaigns for events and workshops; attendance rose by more than 80%.",
+          "Promotional content that lifted programme registration and engagement",
           "Ran operations: scheduling, speaker coordination and event logistics",
-          "Promotional content that lifted registration and engagement",
           "Designed learning materials and presentations; produced and edited video",
-          "Performance reports and KPI tracking for decision-making",
-          "Writing content, advertisements, and attendance at events and workshops for which advertisements were written increased by more than 80% of students."
+          "Performance reports and KPI tracking to measure campaign impact and support decisions"
         ]
       }
     },
@@ -1896,6 +1896,36 @@ window.CONTENT = {
             "Progress & performance updates",
             "Public speaking",
             "Cross-functional collaboration"
+          ]
+        }
+      },
+      {
+        "g": {
+          "ar": "التسويق الرقمي والمحتوى",
+          "en": "Digital Marketing & Content"
+        },
+        "items": {
+          "ar": [
+            "كتابة المحتوى والإعلانات",
+            "إدارة حسابات التواصل الاجتماعي",
+            "حملات ترويج الفعاليات",
+            "تصميم منشورات التواصل",
+            "خدمة العملاء عبر المنصات",
+            "استشارات حسابات التواصل",
+            "التسويق بالتلعيب",
+            "إنتاج ومونتاج الفيديو",
+            "قياس أداء الحملات"
+          ],
+          "en": [
+            "Copywriting & ad copy",
+            "Social media management",
+            "Event promotion campaigns",
+            "Social post design",
+            "Customer service on social platforms",
+            "Social media consulting",
+            "Gamified marketing",
+            "Video production & editing",
+            "Campaign performance tracking"
           ]
         }
       },
